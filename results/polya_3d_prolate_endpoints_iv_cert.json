@@ -1,0 +1,29 @@
+{
+  "iv_dps": 65,
+  "small_e_3d_ball": {
+    "mu_max": 5950.0,
+    "e_max": 0.2,
+    "rho_min": 0.9797958971132712,
+    "lam_pro_ceil_lb": 5790.256299785877,
+    "distinct_eigs": 727,
+    "total_mult": 31087,
+    "faber_krahn_lb": 9.869603772770986,
+    "min_gap_lb": 1.105515404503854,
+    "min_ratio_lb": 1.0001541787082169
+  },
+  "thin_needle_cylinder_stack": {
+    "x_max": 500.0,
+    "M_slabs": 32,
+    "rho_thin": 0.02,
+    "disk_distinct_eigs": 61,
+    "disk_total_mult": 115,
+    "j01_sq_lb": 5.7831854819816835,
+    "x_intervals": 224,
+    "min_margin_lb": 0.6351768690657901,
+    "worst_interval": [
+      6.5,
+      7.0,
+      0.6351768690657901
+    ]
+  }
+}

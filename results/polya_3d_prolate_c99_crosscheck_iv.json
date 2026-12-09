@@ -1,0 +1,76 @@
+{
+  "certificate": "polya_3d_prolate_c99_crosscheck_iv",
+  "status": "CERTIFIED",
+  "iv_dps": 50,
+  "fma_instructions": 0,
+  "o2_equals_o0": true,
+  "points_checked": 8,
+  "all_sound": true,
+  "max_overshoot": 53,
+  "checks": [
+    {
+      "rho": 0.02,
+      "lam": 100.0,
+      "N_c99_ub": 16,
+      "N_ref_50d_120slab": 15,
+      "overshoot": 1,
+      "sound": true
+    },
+    {
+      "rho": 0.02,
+      "lam": 2000.0,
+      "N_c99_ub": 5908,
+      "N_ref_50d_120slab": 5866,
+      "overshoot": 42,
+      "sound": true
+    },
+    {
+      "rho": 0.1,
+      "lam": 500.0,
+      "N_c99_ub": 727,
+      "N_ref_50d_120slab": 724,
+      "overshoot": 3,
+      "sound": true
+    },
+    {
+      "rho": 0.3,
+      "lam": 1000.0,
+      "N_c99_ub": 2144,
+      "N_ref_50d_120slab": 2132,
+      "overshoot": 12,
+      "sound": true
+    },
+    {
+      "rho": 0.5,
+      "lam": 1500.0,
+      "N_c99_ub": 3990,
+      "N_ref_50d_120slab": 3967,
+      "overshoot": 23,
+      "sound": true
+    },
+    {
+      "rho": 0.7,
+      "lam": 2500.0,
+      "N_c99_ub": 8662,
+      "N_ref_50d_120slab": 8609,
+      "overshoot": 53,
+      "sound": true
+    },
+    {
+      "rho": 0.9,
+      "lam": 1500.0,
+      "N_c99_ub": 3984,
+      "N_ref_50d_120slab": 3954,
+      "overshoot": 30,
+      "sound": true
+    },
+    {
+      "rho": 0.98,
+      "lam": 1849.0,
+      "N_c99_ub": 5487,
+      "N_ref_50d_120slab": 5443,
+      "overshoot": 44,
+      "sound": true
+    }
+  ]
+}

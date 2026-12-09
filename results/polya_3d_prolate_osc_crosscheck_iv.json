@@ -1,0 +1,178 @@
+{
+  "certificate": "polya_3d_prolate_osc_crosscheck_iv",
+  "status": "CERTIFIED",
+  "fma_instructions": 0,
+  "o2_equals_o0": true,
+  "noncircular_B2_harmonic_cutoff": {
+    "alpha_1_lb": 2.2619999999999996,
+    "alpha_1_lb_str": "2.261999999997737",
+    "min_int_sqrt_qbar_lb": 0.716671466694419,
+    "min_int_sqrt_qbar_lb_str": "0.716671466693701307",
+    "min_int_sqrt_qbar_1_8_lb": 0.7605336693146537,
+    "min_int_sqrt_qbar_1_8_lb_str": "0.760533669313892275",
+    "I_theta_k_ge_1_noncircular_lb": 1.0320312251878907,
+    "I_theta_k_ge_1_noncircular_lb_str": "1.03203122518685781",
+    "I_theta_k_ge_1_noncircular_1_8_lb": 1.0951942849904404,
+    "I_theta_k_ge_1_noncircular_1_8_lb_str": "1.09519428498934418",
+    "historical_note": "k = 0 factor and mu0 table superseded by k0_riccati_angular in the HF certificate; not used by the proof",
+    "historical_k0_I_theta_factor_1_8_lb": 0.47210245385425376,
+    "historical_k0_I_theta_factor_1_8_lb_str": "0.472102453853780709",
+    "historical_flat_topped_well_mu0_table": [
+      {
+        "L": 1.0,
+        "L_str": "1.00",
+        "mu0_lb": 0.72,
+        "mu0_lb_str": "0.720"
+      },
+      {
+        "L": 1.15,
+        "L_str": "1.15",
+        "mu0_lb": 0.82,
+        "mu0_lb_str": "0.820"
+      },
+      {
+        "L": 1.3,
+        "L_str": "1.30",
+        "mu0_lb": 0.89,
+        "mu0_lb_str": "0.890"
+      },
+      {
+        "L": 1.45,
+        "L_str": "1.45",
+        "mu0_lb": 0.935,
+        "mu0_lb_str": "0.935"
+      },
+      {
+        "L": 1.6,
+        "L_str": "1.60",
+        "mu0_lb": 0.96,
+        "mu0_lb_str": "0.960"
+      },
+      {
+        "L": 1.75,
+        "L_str": "1.75",
+        "mu0_lb": 0.975,
+        "mu0_lb_str": "0.975"
+      },
+      {
+        "L": 1.9,
+        "L_str": "1.90",
+        "mu0_lb": 0.985,
+        "mu0_lb_str": "0.985"
+      },
+      {
+        "L": 2.05,
+        "L_str": "2.05",
+        "mu0_lb": 0.99,
+        "mu0_lb_str": "0.990"
+      }
+    ]
+  },
+  "point_crosschecks": [
+    {
+      "case": "bessel_inner",
+      "mp_ref": 0.0033566150318821123,
+      "c99_ub": 0.00825173481841376,
+      "sound": true
+    },
+    {
+      "case": "radial_b0.5_g0.0",
+      "mp_ref": 0.011679166437066185,
+      "c99_ub": 0.05365512552766026,
+      "sound": true
+    },
+    {
+      "case": "radial_b0.8_g0.2",
+      "mp_ref": 0.03613695884637509,
+      "c99_ub": 0.05365512552766026,
+      "sound": true
+    },
+    {
+      "case": "B2_1_3_ts0.000_sig0.0",
+      "bound": "C_osc_B2_ub",
+      "mp_ref": 0.02837932212556543,
+      "c99_ub": 0.12224542628875752,
+      "sound": true
+    },
+    {
+      "case": "B2_1_3_ts0.333_sig1.0",
+      "bound": "C_osc_B2_ub",
+      "mp_ref": 0.09738123721218088,
+      "c99_ub": 0.12224542628875752,
+      "sound": true
+    },
+    {
+      "case": "B2_1_8_ts0.000_sig0.0",
+      "bound": "C_osc_B2_1_8_ub",
+      "mp_ref": 0.02837932212556543,
+      "c99_ub": 0.05739688318316397,
+      "sound": true
+    },
+    {
+      "case": "B2_1_8_ts0.062_sig0.5",
+      "bound": "C_osc_B2_1_8_ub",
+      "mp_ref": 0.03534662669884521,
+      "c99_ub": 0.05739688318316397,
+      "sound": true
+    },
+    {
+      "case": "B2_1_8_ts0.125_sig1.0",
+      "bound": "C_osc_B2_1_8_ub",
+      "mp_ref": 0.04995868089245873,
+      "c99_ub": 0.05739688318316397,
+      "sound": true
+    },
+    {
+      "case": "B1_1_3_ts0.5_lam1.0",
+      "bound": "C_osc_B1_ub",
+      "mp_ref": 0.15763193756363328,
+      "c99_ub": 0.4765144303257617,
+      "sound": true
+    },
+    {
+      "case": "B1_1_3_ts0.98_lam0.8",
+      "bound": "C_osc_B1_ub",
+      "mp_ref": 0.02014745290571309,
+      "c99_ub": 0.4765144303257617,
+      "sound": true
+    },
+    {
+      "case": "B1_1_8_ts0.125_lam1.0",
+      "bound": "C_osc_B1_1_8_ub",
+      "mp_ref": 0.5292841737681658,
+      "c99_ub": 0.6164042312760155,
+      "sound": true
+    },
+    {
+      "case": "B1_1_8_ts0.125_lam0.5",
+      "bound": "C_osc_B1_1_8_ub",
+      "mp_ref": 0.4377528698789153,
+      "c99_ub": 0.6164042312760155,
+      "sound": true
+    },
+    {
+      "case": "B1_1_8_ts0.25_lam0.8",
+      "bound": "C_osc_B1_1_8_ub",
+      "mp_ref": 0.2835820536384255,
+      "c99_ub": 0.6164042312760155,
+      "sound": true
+    },
+    {
+      "case": "B1_1_8_ts0.98_lam0.8",
+      "bound": "C_osc_B1_1_8_ub",
+      "mp_ref": 0.02014745290571309,
+      "c99_ub": 0.6164042312760155,
+      "sound": true
+    }
+  ],
+  "bounds_crosschecked": [
+    "C_osc_B1_1_8_ub",
+    "C_osc_B1_ub",
+    "C_osc_B2_1_8_ub",
+    "C_osc_B2_ub",
+    "bessel_inner",
+    "radial_b0.5_g0.0",
+    "radial_b0.8_g0.2"
+  ],
+  "all_sound": true
+}

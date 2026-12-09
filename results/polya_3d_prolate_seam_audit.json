@@ -1,0 +1,233 @@
+{
+  "audit": "polya_3d_prolate_seam_audit",
+  "status": "ALL_SEAMS_VERIFIED",
+  "lean_theorems_verified": 15,
+  "lean_axioms": {
+    "Polya3D.radial_schwarzian_sos_neg": [
+      "propext"
+    ],
+    "Polya3D.radial_turning_point_q1_lb": [],
+    "Polya3D.radial_turning_point_ge_nu2": [
+      "propext"
+    ],
+    "Polya3D.radial_turning_point_q1_from_eq": [
+      "propext"
+    ],
+    "Polya3D.radial_forbidden_factor_ge": [
+      "propext"
+    ],
+    "Polya3D.angular_schwarzian_sos_pos": [
+      "propext"
+    ],
+    "Polya3D.angular_u2_ge_u": [
+      "propext"
+    ],
+    "Polya3D.abel_summation_discrete_bound": [
+      "propext"
+    ],
+    "Polya3D.abel_summation_hf3_tail_bound": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Polya3D.top_row_k0_allowance": [
+      "propext"
+    ],
+    "Polya3D.all_k_row_sum_overhead": [],
+    "Polya3D.prolate_3d_box_monotonicity": [],
+    "Polya3D.prolate_3d_ball_transfer": [],
+    "Polya3D.polya_3d_prolate_master_assembly": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Polya3D.concrete_rat_consistency_witness": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "c99_audit": {
+    "compact_grid": {
+      "fma_instructions": 0,
+      "o2_equals_o0": true
+    },
+    "oscillation": {
+      "fma_instructions": 0,
+      "o2_equals_o0": true
+    },
+    "tv": {
+      "fma_instructions": 0,
+      "o2_equals_o0": true
+    }
+  },
+  "seams": {
+    "faber_krahn_lam1_lb": 9.869603772770986,
+    "thin_needle_x_seam": 500,
+    "ball_lam_max": 5790.256299785877,
+    "hf1_max_lam_on_ball": 5476,
+    "c99_total_sub_strips": 895,
+    "c99_total_boxes": 273269,
+    "c99_delta_bands": {
+      "0": [
+        11881.0,
+        12100.0
+      ],
+      "2": [
+        11025.0,
+        11236.0
+      ],
+      "3": [
+        8464.0,
+        8649.0
+      ],
+      "4": [
+        7056.0,
+        7225.0
+      ],
+      "6": [
+        6561.0,
+        6724.0
+      ],
+      "7": [
+        5476.0,
+        5625.0
+      ],
+      "8": [
+        5929.0,
+        6084.0
+      ],
+      "9": [
+        6241.0,
+        6400.0
+      ],
+      "10": [
+        5329.0,
+        5776.0
+      ],
+      "11": [
+        5329.0,
+        5476.0
+      ],
+      "12": [
+        5476.0,
+        5776.0
+      ],
+      "13": [
+        5776.0,
+        6241.0
+      ],
+      "14": [
+        6400.0,
+        6724.0
+      ],
+      "15": [
+        7056.0,
+        7569.0
+      ],
+      "16": [
+        7396.0,
+        7921.0
+      ],
+      "17": [
+        8100.0,
+        8649.0
+      ],
+      "18": [
+        8836.0,
+        9604.0
+      ],
+      "19": [
+        9604.0,
+        10609.0
+      ],
+      "20": [
+        10404.0,
+        11449.0
+      ],
+      "21": [
+        11449.0,
+        12544.0
+      ],
+      "22": [
+        9409.0,
+        11025.0
+      ],
+      "23": [
+        7921.0,
+        9216.0
+      ],
+      "24": [
+        6561.0,
+        7744.0
+      ],
+      "25": [
+        5476.0,
+        6561.0
+      ],
+      "26": [
+        5329.0,
+        6241.0
+      ]
+    },
+    "c99_delta_total_boxes": 27922,
+    "hf1_total_2d_rects": 488,
+    "lam_tail": 102400,
+    "oscillation_constants_ub": {
+      "C_osc_bessel_ub": 0.01890449749281911,
+      "C_osc_rad_ub": 0.07424973835136646,
+      "C_osc_B2_ub": 0.12224542628875754,
+      "C_osc_B2_1_8_ub": 0.05739688318316398,
+      "C_osc_B1_ub": 0.47651443032576174,
+      "C_osc_B1_1_8_ub": 0.6164042312760156
+    },
+    "noncircular_I_theta_lb": {
+      "tstar_le_1_3": 1.0320312251868577,
+      "tstar_le_1_8": 1.0951942849893441
+    },
+    "B2_a_floor_cubed": {
+      "tstar_le_1_3_str": "394477203615069190424129755984443/156250000000000000000000000000000",
+      "tstar_le_1_8_str": "1028528822506372619157926745623640583/160000000000000000000000000000000000"
+    }
+  },
+  "proof_scripts": {
+    "code/verify_near_zero_identity.py": "exit 0",
+    "code/polya_3d_prolate_osc_tail_proof.py": "exit 0",
+    "code/polya_3d_prolate_radial_window_proof.py": "exit 0",
+    "code/polya_3d_prolate_angular_window_proof.py": "exit 0",
+    "code/polya_3d_prolate_langer_shift_proof.py": "exit 0",
+    "code/polya_3d_prolate_nb3_center_check.py": "exit 0",
+    "code/polya_3d_prolate_tau_y_identity_proof.py": "exit 0",
+    "code/polya_3d_prolate_radial_curvature_proof.py": "exit 0",
+    "code/polya_3d_prolate_region4c_tail_proof.py": "exit 0",
+    "code/polya_3d_prolate_tv_cert.py": "exit 0"
+  },
+  "sha256_manifest_count": 26,
+  "sha256_manifest": {
+    "lean/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "lean/lakefile.toml": "aa5393d6663eea6b901dc585fe28397536b341087d011fedb5fb24bc432adcf1",
+    "lean/Polya3D.lean": "95f83ef552c9b9aca6561aae2f7b80f9a302d34f1ca18411913a65d3cfb9f77d",
+    "lean/Polya3D/OrderedField.lean": "92281b02bba34d96147acaa8e588c14d63dd8a5759743ee81e8e9380b662c32c",
+    "lean/Polya3D/SchwarzianSOS.lean": "68e43c3d1050b4844506e46fc4d95c1792c455b0c24b4965000dbba708142df1",
+    "lean/Polya3D/LegendreAndAbel.lean": "d6d8be5bcc04e669a396620463edce28c0d9cfe17bb668358ca17d4f0a532ebb",
+    "lean/Polya3D/RegimeAssembly.lean": "bef400f386c83eccbdeddec6e8c3043b03bda5c44791ce58969d5b23ac6d7707",
+    "code/polya_3d_prolate_lemmas12_cert.py": "fd9796099c4d739181d69bea28f0b654c1fcf443992d5e7860cc5969d1401dd3",
+    "code/polya_3d_prolate_endpoints_cert.py": "7edafbdb12da7d37289838358d50ceebc796e231574c7a715a2c122f05513ded",
+    "code/polya_3d_prolate_hf_iv_cert.py": "1bab21c353c865c77658a7b8c0601c768f39d08d2e8faa54ab95a8a4ae60b04a",
+    "code/polya_3d_prolate_certify.c": "b1cc207845c6e60df5dcc0ce760ca13e2fcb676732d5988c4c1673c2a5729492",
+    "code/polya_3d_prolate_c99_crosscheck_iv.py": "2b1e37c181317a42a30eca61974d456a4275a565bb70bc586b86e46839d3470a",
+    "code/polya_3d_prolate_osc_cert.c": "4468fa16731e1a77e11cd751e1ff54908f73cb93b70a85cf78e5b07e5ef11dc6",
+    "code/polya_3d_prolate_osc_crosscheck_iv.py": "63c6e449c54111e2ce67835e63b9878a72708ca014119d48164680e0c2be6902",
+    "code/polya_3d_prolate_tv_cert.c": "0aabfe300cd827f74881f1eb6956ccfd4e4d1603ec8d2dcc3f326b87bb622f62",
+    "code/polya_3d_prolate_tv_cert.py": "e819d5448f22469d158f4e916bd4f4ab8365fc8029dd2e4354aaa79410f0172f",
+    "code/verify_all_seams_3d.py": "194dab439c75c13352f4020a9643a2a5210b71d0fd1c2ebf8602025f1c53fb2c",
+    "results/polya_3d_prolate_lemmas12_iv_cert.json": "2d6fe9d0ce993079a4383e1e18a8b362e0c3ecdab2fa000a842ed594f4c7d52c",
+    "results/polya_3d_prolate_endpoints_iv_cert.json": "a096e96191cd1194e33d5b256fdfee8a1cdeefa4ab5c4c6bf901f4679d500350",
+    "results/polya_3d_prolate_hf_iv_cert.json": "8f60d384b732f6671ffb6c668a6302accf873d41de4669fe2c813cb337046151",
+    "results/polya_3d_prolate_compact_grid_cert.json": "0e1b4c99432b1d5155c5c3b583cd8dc79839db6e2812078c82aac03d4fdbca5d",
+    "results/polya_3d_prolate_compact_grid_delta.json": "3020bec21abc572b50af199ffc294109b70ac1c517cfec064d768d1eb041bc42",
+    "results/polya_3d_prolate_c99_crosscheck_iv.json": "6df9f30bf350a49394c70fd887359b37408384433458e22de13de3741ee7ae56",
+    "results/polya_3d_prolate_osc_iv_cert.json": "ae516ad1e684c569b60c52852625cddb5b8566c88dbccd437c72151bee02bddc",
+    "results/polya_3d_prolate_osc_crosscheck_iv.json": "4cee2b0d94bd99d5e298b338cff89b64e6be9ac526797ec106a56c3c157e7791",
+    "results/polya_3d_prolate_tv_cert.json": "1514ef5a59a236df124f63705e28410a12254b3bd201943330565190f4ef5058"
+  }
+}
