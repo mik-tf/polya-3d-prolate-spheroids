@@ -18,7 +18,7 @@ date_footer: "YYYY-MM-DD"
 header_title: "Can a drum outrun its volume?"
 ---
 
-Version 1.0, 2026-12-09. This text is licensed under CC BY 4.0.
+Version 1.0.1, 2026-12-09. Concept DOI: https://doi.org/10.5281/zenodo.25026359. This text is licensed under CC BY 4.0.
 
 **Abstract.** This companion introduction explains the ideas behind *Pólya's Conjecture for the Dirichlet Laplacian on Three-Dimensional Prolate Spheroids*: why the planar method stops at dimension two, and how separation of variables, phase counting and a certified seven-regime cover settle Pólya's question for every prolate spheroid.
 

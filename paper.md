@@ -24,7 +24,7 @@ Michaël Perreault, ORCID 0009-0003-0017-7658, Independent researcher.
 
 **Keywords.** Pólya's conjecture; Dirichlet Laplacian; eigenvalue counting function; prolate spheroid; prolate spheroidal wave functions; Langer-Airy approximation; interval arithmetic; Lean 4.
 
-*Version 1.0, 2026-12-09. This work is licensed under CC BY 4.0; the accompanying code is MIT-licensed.*
+*Version 1.0.1, 2026-12-09. Concept DOI: https://doi.org/10.5281/zenodo.25026359. This work is licensed under CC BY 4.0; the accompanying code is MIT-licensed.*
 
 # Introduction {#sec.intro}
 
@@ -321,7 +321,7 @@ Our proof differs from these in that the domain is not a ball, shell or sector, 
 
 # Code and data {#sec.code}
 
-The code and data are archived at https://github.com/mik-tf/polya-3d-prolate-spheroids; the archived DOI is added in version 1.0.1. The repository contains the certifiers and proof scripts (`code/`), the certificate JSON files (`results/`), the Lean 4 development (`lean/`) and the cover check `code/verify_all_seams_3d.py`, which pins and verifies the SHA-256 hashes of all certified artifacts.
+The code and data are archived at https://github.com/mik-tf/polya-3d-prolate-spheroids. The repository contains the certifiers and proof scripts (`code/`), the certificate JSON files (`results/`), the Lean 4 development (`lean/`) and the cover check `code/verify_all_seams_3d.py`, which pins and verifies the SHA-256 hashes of all certified artifacts.
 
 # Acknowledgements {#sec.ack .unnumbered}
 

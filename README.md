@@ -2,7 +2,7 @@
 
 A proof that every three-dimensional prolate spheroid, of every eccentricity $e \in [0, 1)$, satisfies Pólya's inequality for Dirichlet eigenvalues. The proof combines separation of variables in prolate spheroidal coordinates, certified Langer-Airy phase bounds, a seven-regime cover closed by directed-rounding interval arithmetic, and a standalone Lean 4 assembly of the case split.
 
-The archived Concept DOI is added in version 1.0.1.
+Concept DOI: https://doi.org/10.5281/zenodo.25026359
 
 ## Main Result
 
