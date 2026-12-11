@@ -1,0 +1,9 @@
+PASS A1: 1/56+3/256 < 0.0296 and 32*(1/56+3/256) = [0.946428571428571428571428571428571428571426932, 0.946428571428571428571428571428571428571438411] < 1
+PASS A2: m*B(m) < 1/4 on 2090 iv cells covering x=1/m in [2^-30,1]
+PASS A2: B(1) = [0.236036668831527107327830332359809291193841415, 0.236036668831527107327830332359809291193850024] < 0.2361
+PASS B1: J(a) = pi/sqrt(1+a^2), max err 1.6e-29
+PASS B2: Step 2 bounds P <= 1/(2 sqrt h), Q <= 1/(2 kappa) on 300 random (E, M^2, c)
+PASS B3: Lambda_{m,l}(c) >= m(m+1) on grid (Step 0)
+PASS B3: 0 <= D <= B(m) at eigenvalues, max D/B = 0.9940 at (c,m,l,D)=(0, 20, 0, 0.012349444948597799)
+PASS B3: B(m) < 1/(4m), m = 1..1999 (float)
+RESULT: PASS

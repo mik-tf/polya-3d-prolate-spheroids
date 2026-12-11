@@ -1,0 +1,4 @@
+q2/q1 = [S(S+p) + 2(p+3S)(S+1)] / ((S+p) sqrt(1+S)): zero remainder
+(q2/q1 - 2 kappa*)(S+p) kappa* = 5 S^2 + S p + 4 S: zero remainder (same as radial_window_proof Part 5)
+hence q2/q1 - 2 kappa* = S(5S+p+4)/((S+p) kappa*) > 0 for S, p > 0, i.e. q2/q1 > 2 kappa*
+PASS radial_curvature_proof

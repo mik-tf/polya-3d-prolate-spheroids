@@ -2,7 +2,7 @@
 title: "Can a drum outrun its volume? An introduction to Pólya's conjecture on prolate spheroids"
 description: "A plain-language companion introduction to Pólya's Conjecture for the Dirichlet Laplacian on Three-Dimensional Prolate Spheroids."
 author: "Michaël Perreault"
-date: "2026-12-09"
+date: "2026-12-11"
 format: "article"
 mainfont: "Latin Modern Roman"
 mainfontoptions: "SmallCapsFont=Latin Modern Roman Caps"
@@ -18,9 +18,11 @@ date_footer: "YYYY-MM-DD"
 header_title: "Can a drum outrun its volume?"
 ---
 
-Version 1.0.1, 2026-12-09. Concept DOI: https://doi.org/10.5281/zenodo.25026359. This text is licensed under CC BY 4.0.
-
 **Abstract.** This companion introduction explains the ideas behind *Pólya's Conjecture for the Dirichlet Laplacian on Three-Dimensional Prolate Spheroids*: why the planar method stops at dimension two, and how separation of variables, phase counting and a certified seven-regime cover settle Pólya's question for every prolate spheroid.
+
+**Keywords.** Pólya conjecture; drum eigenvalues; three-dimensional prolate spheroids; Weyl volume law; separation of variables; phase counting; seven-regime cover.
+
+*Version 1.1, 2026-12-11. Concept DOI: https://doi.org/10.5281/zenodo.25026359. This text is licensed under CC BY 4.0.*
 
 # The question {#sec.question}
 
@@ -91,14 +93,14 @@ Summing these bounds over all $(m,l)$ turns the eigenvalue count into a volume i
 2. *Ball transfer.* Nearly round spheroids, $\rho\ge0.98$, sit inside a slightly larger ball, so their count is at most the ball's count. Up to $\lambda\approx5790$ this suffices, using $727$ certified ball eigenvalues.
 3. *Needle stack.* Very thin needles, $\rho\le\frac1{50}$, at moderate energy, are cut into $32$ slabs, each compared with a thin disk.
 4. *High-energy needles.* For the same needles at higher energy the phase bounds win, with a margin of about $4.7$ percent.
-5. *Compact grid.* For $\frac1{50}\le\rho\le\frac{49}{50}$ at moderate energy, $273269$ small boxes (plus $27922$ refinement-band boxes near strip endpoints) in the $(\rho,\lambda)$ plane are each closed by an exact, certified count of eigenvalues on a slightly larger spheroid.
+5. *Compact grid.* For $\frac1{50}\le\rho\le\frac{49}{50}$ at moderate energy, $273269$ small boxes (plus $27922$ extension boxes that push the covered energy range of each strip upward) in the $(\rho,\lambda)$ plane are each closed by an exact, certified count of eigenvalues on a slightly larger spheroid.
 6. *Moderate high energy.* From a shape-dependent start up to $\lambda=102400$, the phase bounds are checked on $488$ rectangles.
 7. *The tail.* Above $\lambda=102400$ the phase bounds win uniformly, with net margin at least $0.055\,\lambda$.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.52\linewidth]{figures/fig2_seven_regimes.pdf}
-\caption{The seven regimes covering all shapes $\rho\in(0,1]$ and all energies $\lambda\ge0$, with $\lambda$ on a logarithmic scale. Neighbouring regimes overlap, so no point of the plane is left uncovered.}
+\caption{The seven regimes covering all shapes $\rho\in(0,1]$ and all energies $\lambda\ge0$, with $\lambda$ on a logarithmic scale. Neighbouring regimes overlap, so no point of the plane is left uncovered. The compact grid ceiling shown includes the extension bands.}
 \end{figure}
 
 Every vertical line $\rho\in(0,1]$ in Figure 2 passes from the Faber-Krahn floor through the needle stack, the compact grid or the ball transfer before entering HF1, HF2 or HF3, with explicit overlap bands at every transition.

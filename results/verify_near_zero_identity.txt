@@ -1,0 +1,8 @@
+=== near_zero_N_t2_sub closed-form identity (SymPy) ===
+  c0    : MATCH
+  E2    : MATCH
+  G2    : MATCH
+  F2    : MATCH
+  lin   : MATCH
+  total : MATCH
+ALL MATCH: exit 0

@@ -108,6 +108,17 @@ PINNED_SHA256 = {
     "results/polya_3d_prolate_osc_iv_cert.json": "ae516ad1e684c569b60c52852625cddb5b8566c88dbccd437c72151bee02bddc",
     "results/polya_3d_prolate_osc_crosscheck_iv.json": "4cee2b0d94bd99d5e298b338cff89b64e6be9ac526797ec106a56c3c157e7791",
     "results/polya_3d_prolate_tv_cert.json": "1514ef5a59a236df124f63705e28410a12254b3bd201943330565190f4ef5058",
+    "code/polya_3d_prolate_lemma35_windows_cert.c": "d1d59d34ff5b7bce22f76170a06a5610dd3e445b139a865a3319729d7d43e217",
+    "code/polya_3d_prolate_lemma36_riccati_cert.c": "f0bab0b7ac55e203d4887b79cb237febbf754ecbd33471b1fec118e6c6b06857",
+    "code/polya_3d_prolate_lemma37_angular_floor_cert.c": "e70530e023a56a218996df0ef73778b7a932f18b28fb0bc3793512253372af1e",
+    "code/polya_3d_prolate_defect_cert.c": "b2eab355e754f64bce5478b0a44e1f4d2814782a3fde34b1daab6bb01e0c0551",
+    "code/build_certs.sh": "ec11981003172fc7bb22bff74fae64fa81116c6788d3040367dd34e4a4725a60",
+    "code/polya_3d_prolate_prop34_delta_identity_proof.py": "4d992364d8b495c0a193e5dfe4fc741eb36cc9c984a8e606e032967f99fdb187",
+    "code/polya_3d_prolate_bottom_state_identity_proof.py": "0bf5a823e61dab2ef8eb4a7b125e58dc10cc100864f39c2fc8f1968f7cd5a94b",
+    "results/polya_3d_prolate_lemma35_windows_cert.json": "90f82e84b67684526988984250129395adb58dbe61ad234f53431731423c29bc",
+    "results/polya_3d_prolate_lemma36_riccati_cert.json": "ddd5adb3bdc99d11a6f92c0a92f870522ac406453f4bd2ec908e791487eb0ed7",
+    "results/polya_3d_prolate_lemma37_angular_floor_cert.json": "0156dad4f217b5d6b9f61105dc13135134df31a9f6b88b93dd2b2f254a1197a6",
+    "results/polya_3d_prolate_defect_cert.json": "f1b4683f3c0cf97074fa21bf257aa55eb396bccffa3622a3afae233b5a5c99ed",
 }
 
 
@@ -124,6 +135,8 @@ PROOF_SCRIPTS = [
     "code/polya_3d_prolate_radial_curvature_proof.py",
     "code/polya_3d_prolate_region4c_tail_proof.py",
     "code/polya_3d_prolate_tv_cert.py",
+    "code/polya_3d_prolate_prop34_delta_identity_proof.py",
+    "code/polya_3d_prolate_bottom_state_identity_proof.py",
 ]
 
 
@@ -499,6 +512,15 @@ def main():
         RESULTS_DIR / "polya_3d_prolate_osc_iv_cert.json",
         RESULTS_DIR / "polya_3d_prolate_osc_crosscheck_iv.json",
         RESULTS_DIR / "polya_3d_prolate_tv_cert.json",
+        CODE_DIR / "polya_3d_prolate_lemma35_windows_cert.c",
+        CODE_DIR / "polya_3d_prolate_lemma36_riccati_cert.c",
+        CODE_DIR / "polya_3d_prolate_lemma37_angular_floor_cert.c",
+        CODE_DIR / "polya_3d_prolate_defect_cert.c",
+        CODE_DIR / "build_certs.sh",
+        RESULTS_DIR / "polya_3d_prolate_lemma35_windows_cert.json",
+        RESULTS_DIR / "polya_3d_prolate_lemma36_riccati_cert.json",
+        RESULTS_DIR / "polya_3d_prolate_lemma37_angular_floor_cert.json",
+        RESULTS_DIR / "polya_3d_prolate_defect_cert.json",
     ]
     print("=== SHA-256 PIN CHECK ===")
     check_pins(strict)

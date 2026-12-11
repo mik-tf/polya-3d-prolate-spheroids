@@ -56,6 +56,13 @@ def step_xy(strips, lo, hi, val):
     return xs, ys
 
 
+def effective_ceiling(strips):
+    """Per-strip compact-grid ceiling: the archived lam_max extended by the delta band lam_hi."""
+    delta = load("polya_3d_prolate_compact_grid_delta.json")["bands"]
+    hi = {b["strip"]: b["lam_hi"] for b in delta}
+    return [max(s["lam_max"], hi.get(i, 0.0)) for i, s in enumerate(strips)]
+
+
 def regimes_axes(ax, title):
     cg = load("polya_3d_prolate_compact_grid_cert.json")
     hf = load("polya_3d_prolate_hf_iv_cert.json")
@@ -67,8 +74,9 @@ def regimes_axes(ax, title):
     lam_tail = hf1["lam_tail"]
     top = 1e7
 
-    cx, cy = step_xy(cg["strips"], lambda s: frac(s["rho_lo_frac"]), lambda s: frac(s["rho_hi_frac"]),
-                     lambda s: s["lam_max"])
+    ceil = effective_ceiling(cg["strips"])
+    cx, cy = step_xy(list(zip(cg["strips"], ceil)), lambda t: frac(t[0]["rho_lo_frac"]),
+                     lambda t: frac(t[0]["rho_hi_frac"]), lambda t: t[1])
     hx, hy = step_xy(hf1["strips"], lambda s: frac(s["rho_lo_frac"]), lambda s: frac(s["rho_hi_frac"]),
                      lambda s: s["lam_start"])
 
@@ -121,16 +129,20 @@ def fig_margins(path):
     ax = axs[0]
     hx, hy = step_xy(hf["hf1_bulk_continuum"]["strips"], lambda s: frac(s["rho_lo_frac"]),
                      lambda s: frac(s["rho_hi_frac"]), lambda s: s["lam_start"])
-    cx, cy = step_xy(cg["strips"], lambda s: frac(s["rho_lo_frac"]), lambda s: frac(s["rho_hi_frac"]),
-                     lambda s: s["lam_max"])
+    ceil = effective_ceiling(cg["strips"])
+    cx, cy = step_xy(list(zip(cg["strips"], ceil)), lambda t: frac(t[0]["rho_lo_frac"]),
+                     lambda t: frac(t[0]["rho_hi_frac"]), lambda t: t[1])
     ax.plot(hx, hy, color=RED, lw=0.9, label=r"HF1 start $\lambda_{\rm start}$")
-    ax.plot(cx, cy, color=GREEN, lw=0.9, label="compact grid ceiling")
-    ax.plot([ep["small_e_3d_ball"]["rho_min"], 1.0], [ball_ceil, ball_ceil], color="#1f77b4", lw=0.9,
-            label="ball transfer ceiling %d" % int(ball_ceil))
+    ax.plot(cx, cy, color=GREEN, lw=0.9, label="compact grid ceiling (with delta bands)")
+    rb = ep["small_e_3d_ball"]["rho_min"]
+    ax.plot([rb, 1.0], [ball_ceil, ball_ceil], color="#1f77b4", lw=2.4, solid_capstyle="butt",
+            label="ball transfer ceiling %d (rho from %.2f)" % (int(ball_ceil), rb))
+    ax.annotate("ball transfer", xy=(0.99, ball_ceil), xytext=(0.74, 3900), fontsize=6,
+                arrowprops=dict(arrowstyle="->", lw=0.6, color="#1f77b4"))
     ax.set_ylabel(r"$\lambda$")
-    ax.set_title("Overlap of the compact grid with HF1 (ceiling above start in every strip)")
+    ax.set_title("Compact grid ceiling (delta bands included) against HF1 start")
     ax.set_ylim(3500, 1.3 * max(max(hy), max(cy)))
-    ax.legend(loc="upper center", frameon=True)
+    ax.legend(loc="upper center", frameon=True, fontsize=6)
 
     ax = axs[1]
     st = hf["hf2_large_R_tail"]["strips"]
@@ -140,8 +152,9 @@ def fig_margins(path):
     m = hf["hf2_large_R_tail"]["min_net_over_R2_lb"]
     ax.bar(lo, v, width=w, align="edge", color="#9e9ac8", edgecolor="#54278f", lw=0.6)
     ax.axhline(m, color="k", ls=":", lw=0.8)
-    ax.text(0.5, m, "minimum %.5f" % m, va="bottom", fontsize=6)
-    ax.set_ylabel(r"HF2 min net$/R^2$")
+    ax.annotate("minimum %.5f" % m, xy=(0.55, m), xytext=(0.55, 0.22), ha="center", fontsize=7,
+                arrowprops=dict(arrowstyle="->", lw=0.7))
+    ax.set_ylabel(r"HF2 smallest net margin$/R^2$")
 
     ax = axs[2]
     st = tv["hf_strips"]
@@ -158,7 +171,7 @@ def fig_margins(path):
 
 
 def fig_2d_vs_3d(path):
-    fig, axs = plt.subplots(1, 2, figsize=(7.0, 2.3))
+    fig, axs = plt.subplots(1, 2, figsize=(7.0, 2.8))
     blue_e, blue_f = "#1f5f9f", "#e6eff8"
     red_e, red_f = "#b2182b", "#fbe9e9"
 
@@ -169,25 +182,25 @@ def fig_2d_vs_3d(path):
              MPath.CURVE4, MPath.CURVE4, MPath.CURVE4, MPath.CURVE4, MPath.LINETO, MPath.CLOSEPOLY]
     ax.add_patch(PathPatch(MPath(verts, codes), fc=blue_f, ec=blue_e, lw=1.2))
     ax.add_patch(Circle((0.80, 0.55), 0.17, fc=blue_f, ec=blue_e, lw=1.2))
-    ax.add_patch(FancyArrowPatch((0.47, 0.65), (0.62, 0.65), connectionstyle="arc3,rad=-0.3",
-                                 arrowstyle="-|>", mutation_scale=9, color=blue_e, lw=1.0))
-    ax.text(0.53, 0.82, "conformal map", ha="center", fontsize=7)
-    ax.text(0.5, 1.02, "Plane (Riemann mapping)", ha="center", fontsize=8)
-    ax.text(0.5, 0.02, "2D: every simply connected\ndomain maps onto the disk", ha="center", fontsize=6.5)
+    ax.add_patch(FancyArrowPatch((0.62, 0.55), (0.50, 0.55), arrowstyle="-|>", mutation_scale=11,
+                                 color=blue_e, lw=1.2))
+    ax.text(0.565, 0.43, "conformal\nmap", ha="center", va="top", fontsize=8)
+    ax.text(0.5, 1.02, "Plane (Riemann mapping)", ha="center", fontsize=10)
+    ax.text(0.5, 0.02, "2D: the disk maps onto every simply\nconnected domain", ha="center", fontsize=8.5)
 
     ax = axs[1]
     ax.add_patch(Ellipse((0.22, 0.55), 0.17, 0.48, fc=red_f, ec=red_e, lw=1.2))
     ax.add_patch(Ellipse((0.22, 0.55), 0.17, 0.06, fill=False, ec=red_e, lw=0.6, ls="--"))
     ax.add_patch(Circle((0.80, 0.55), 0.17, fc=red_f, ec=red_e, lw=1.2))
     ax.add_patch(Ellipse((0.80, 0.55), 0.34, 0.07, fill=False, ec=red_e, lw=0.6, ls="--"))
-    ax.add_patch(FancyArrowPatch((0.36, 0.62), (0.58, 0.62), connectionstyle="arc3,rad=-0.3",
-                                 arrowstyle="-|>", mutation_scale=9, color="#555555", lw=1.0))
-    ax.plot([0.43, 0.51], [0.58, 0.72], color="#d62728", lw=1.6)
-    ax.plot([0.43, 0.51], [0.72, 0.58], color="#d62728", lw=1.6)
-    ax.text(0.47, 0.82, "no conformal map", ha="center", fontsize=7)
-    ax.text(0.5, 1.02, "Space (Liouville rigidity)", ha="center", fontsize=8)
+    ax.add_patch(FancyArrowPatch((0.62, 0.55), (0.36, 0.55), arrowstyle="-|>", mutation_scale=11,
+                                 color="#555555", lw=1.2))
+    ax.plot([0.45, 0.53], [0.45, 0.65], color="#d62728", lw=2.0)
+    ax.plot([0.45, 0.53], [0.65, 0.45], color="#d62728", lw=2.0)
+    ax.text(0.56, 0.78, "no conformal map", ha="center", va="bottom", fontsize=8.5)
+    ax.text(0.5, 1.02, "Space (Liouville rigidity)", ha="center", fontsize=10)
     ax.text(0.5, 0.02, "3D: Liouville restricts conformal maps\nto Möbius maps (balls to balls)",
-            ha="center", fontsize=6.5)
+            ha="center", fontsize=8.5)
 
     for ax in axs:
         ax.set_xlim(0, 1)

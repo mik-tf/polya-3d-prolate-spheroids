@@ -1,0 +1,5 @@
+identity: t1_tau - t1_y = d (w+1)(4-3d+dw) / (4 sqrt(w)(1+bw)^(1/2)(1+dw)^(3/2)): zero remainder
+sign: 4 - 3d + dw = (1 + dw) + 3(1 - d) >= 1 + dw > 0 for d in [0,1]; d, (w+1), sqrt factors > 0 => RHS >= 0
+invariance: sqrt(Q_t) dt = sqrt(Q_y) dy exactly, so Phi = int sqrt(Q) dvar is the same, and
+            t2 dvar = 5 sqrt(Q) dvar / (36 Phi^2) is invariant; only t1 depends on the variable
+PASS tau_y_identity_proof

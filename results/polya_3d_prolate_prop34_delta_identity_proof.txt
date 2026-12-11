@@ -1,0 +1,2 @@
+residual: 0
+PASS: -Delta z^{-1/2} dz/dy == t1 - t2 identically

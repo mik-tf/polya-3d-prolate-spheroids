@@ -325,7 +325,7 @@ def invRaw (a : ExactRat) : ExactRat :=
 
 def leRaw (a b : ExactRat) : Prop := a.num * b.den ≤ b.num * a.den
 
-private theorem add_wd (a₁ b₁ a₂ b₂ : ExactRat) (ha : eqv a₁ a₂) (hb : eqv b₁ b₂) :
+theorem add_wd (a₁ b₁ a₂ b₂ : ExactRat) (ha : eqv a₁ a₂) (hb : eqv b₁ b₂) :
     eqv (addRaw a₁ b₁) (addRaw a₂ b₂) := by
   unfold eqv at ha hb ⊢
   unfold addRaw
@@ -338,11 +338,11 @@ private theorem add_wd (a₁ b₁ a₂ b₂ : ExactRat) (ha : eqv a₁ a₂) (hb
     _ = (a₂.num * b₂.den + b₂.num * a₂.den) * (a₁.den * b₁.den) := by
         rw [Int.add_mul]; congr 1 <;> simp [Int.mul_comm, Int.mul_left_comm]
 
-private theorem neg_wd (a b : ExactRat) (h : eqv a b) : eqv (negRaw a) (negRaw b) := by
+theorem neg_wd (a b : ExactRat) (h : eqv a b) : eqv (negRaw a) (negRaw b) := by
   unfold eqv at h ⊢; unfold negRaw; dsimp
   rw [Int.neg_mul, Int.neg_mul, h]
 
-private theorem mul_wd (a₁ b₁ a₂ b₂ : ExactRat) (ha : eqv a₁ a₂) (hb : eqv b₁ b₂) :
+theorem mul_wd (a₁ b₁ a₂ b₂ : ExactRat) (ha : eqv a₁ a₂) (hb : eqv b₁ b₂) :
     eqv (mulRaw a₁ b₁) (mulRaw a₂ b₂) := by
   unfold eqv at ha hb ⊢; unfold mulRaw; dsimp
   calc a₁.num * b₁.num * (a₂.den * b₂.den)
@@ -350,7 +350,7 @@ private theorem mul_wd (a₁ b₁ a₂ b₂ : ExactRat) (ha : eqv a₁ a₂) (hb
     _ = (a₂.num * a₁.den) * (b₂.num * b₁.den) := by rw [ha, hb]
     _ = a₂.num * b₂.num * (a₁.den * b₁.den) := by simp [Int.mul_comm, Int.mul_left_comm]
 
-private theorem inv_wd (a b : ExactRat) (h : eqv a b) : eqv (invRaw a) (invRaw b) := by
+theorem inv_wd (a b : ExactRat) (h : eqv a b) : eqv (invRaw a) (invRaw b) := by
   unfold eqv at h ⊢; unfold invRaw
   by_cases ha1 : 0 < a.num
   · have hb1 : 0 < b.num := by
@@ -378,7 +378,7 @@ private theorem inv_wd (a b : ExactRat) (h : eqv a b) : eqv (invRaw a) (invRaw b
         · exfalso; have hp := a.den_pos; omega
       simp [ha0, hb0]
 
-private theorem le_wd (a₁ b₁ a₂ b₂ : ExactRat) (ha : eqv a₁ a₂) (hb : eqv b₁ b₂) :
+theorem le_wd (a₁ b₁ a₂ b₂ : ExactRat) (ha : eqv a₁ a₂) (hb : eqv b₁ b₂) :
     leRaw a₁ b₁ = leRaw a₂ b₂ := by
   apply propext
   unfold eqv at ha hb

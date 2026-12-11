@@ -11,11 +11,11 @@ section Schwarzian
 
 variable {R : Type} [OrderedField R]
 
-private def two : R := 1 + 1
-private def four : R := two + two
-private def five : R := four + 1
-private def nine : R := four + five
-private def fourteen : R := nine + five
+def two : R := 1 + 1
+def four : R := two + two
+def five : R := four + 1
+def nine : R := four + five
+def fourteen : R := nine + five
 
 private theorem two_pos : (0 : R) < two := add_pos zero_lt_one zero_lt_one
 private theorem four_pos : (0 : R) < four := add_pos two_pos two_pos
