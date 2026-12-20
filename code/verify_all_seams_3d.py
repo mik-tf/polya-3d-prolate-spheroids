@@ -80,13 +80,15 @@ def fq(x):
 # any intended change to a pinned file, then paste the printed lines here.
 # Empty value: reported UNPINNED (fails only under --strict). Non-empty mismatch: always fails.
 PINNED_SHA256 = {
+    "code/iv_zerolibm.h": "d00d90d461abb155ba832d019bb0d0ceeb83ad86447acd7618b07714be2d4840",
+    "code/c99_zerolibm_cert.json": "d45ab9458a2a81220f389fde360f1582ded8450585b16af09d50baf3dbd93c57",
     "code/polya_3d_prolate_lemmas12_cert.py": "fd9796099c4d739181d69bea28f0b654c1fcf443992d5e7860cc5969d1401dd3",
     "code/polya_3d_prolate_endpoints_cert.py": "7edafbdb12da7d37289838358d50ceebc796e231574c7a715a2c122f05513ded",
     "code/polya_3d_prolate_hf_iv_cert.py": "1bab21c353c865c77658a7b8c0601c768f39d08d2e8faa54ab95a8a4ae60b04a",
-    "code/polya_3d_prolate_certify.c": "b1cc207845c6e60df5dcc0ce760ca13e2fcb676732d5988c4c1673c2a5729492",
-    "code/polya_3d_prolate_c99_crosscheck_iv.py": "2b1e37c181317a42a30eca61974d456a4275a565bb70bc586b86e46839d3470a",
-    "code/polya_3d_prolate_osc_cert.c": "4468fa16731e1a77e11cd751e1ff54908f73cb93b70a85cf78e5b07e5ef11dc6",
-    "code/polya_3d_prolate_osc_crosscheck_iv.py": "63c6e449c54111e2ce67835e63b9878a72708ca014119d48164680e0c2be6902",
+    "code/polya_3d_prolate_certify.c": "9b7fb6e217baeccec31de895038ea4e6afc625e930e381b47f7ea7edc1287a97",
+    "code/polya_3d_prolate_c99_crosscheck_iv.py": "3b839d726ef2a65abf3511d5f3a6071550f66a96da313e078b4f2ec3990e7b6b",
+    "code/polya_3d_prolate_osc_cert.c": "95666ef16bc07992f790c8957a7b891baa158492f65cf3c42271bb4297d8e4cb",
+    "code/polya_3d_prolate_osc_crosscheck_iv.py": "3aa478707e6294f403eb2b0ba089037c27e74ce253ff25f4589092494747ea68",
     "code/polya_3d_prolate_compact_grid_delta_combine.py": "259625aa6e39c9bda879fdc8e2d1894235fa895043dd5cc461ea9f1a7ec686c8",
     "code/verify_near_zero_identity.py": "d6d937a14dae57356963426ecb6d08067d00d4bcdfe3af77345c5a2e15f70086",
     "code/polya_3d_prolate_angular_window_proof.py": "c4e66e5821a30b6da7bc73381326f9d3fa13c6e1706ed019efa114c665252b5e",
@@ -97,8 +99,8 @@ PINNED_SHA256 = {
     "code/polya_3d_prolate_tau_y_identity_proof.py": "7a296cf0892795d5d33bf593a7fd57faa907d7aa50d6fc00541badf290cf52d8",
     "code/polya_3d_prolate_radial_curvature_proof.py": "cd672fdc731f53e068f00a949e8da0183bae626a078670cf0614455afbfdf13d",
     "code/polya_3d_prolate_region4c_tail_proof.py": "fb945bed1f9aee822bd5b2e123ca5a21c815d47ab7486cc35aa319022f33bb38",
-    "code/polya_3d_prolate_tv_cert.c": "0aabfe300cd827f74881f1eb6956ccfd4e4d1603ec8d2dcc3f326b87bb622f62",
-    "code/polya_3d_prolate_tv_cert.py": "e819d5448f22469d158f4e916bd4f4ab8365fc8029dd2e4354aaa79410f0172f",
+    "code/polya_3d_prolate_tv_cert.c": "c0da5ddad98748b0e225db0c4b459cae4e6a0dc1f0813ab457d35535dc225e89",
+    "code/polya_3d_prolate_tv_cert.py": "0b87608cd4399473be2fac829fb96bf3ddbde1e5b3a8684ed50b18a8413aa593",
     "results/polya_3d_prolate_lemmas12_iv_cert.json": "2d6fe9d0ce993079a4383e1e18a8b362e0c3ecdab2fa000a842ed594f4c7d52c",
     "results/polya_3d_prolate_endpoints_iv_cert.json": "a096e96191cd1194e33d5b256fdfee8a1cdeefa4ab5c4c6bf901f4679d500350",
     "results/polya_3d_prolate_hf_iv_cert.json": "8f60d384b732f6671ffb6c668a6302accf873d41de4669fe2c813cb337046151",
@@ -108,15 +110,15 @@ PINNED_SHA256 = {
     "results/polya_3d_prolate_osc_iv_cert.json": "ae516ad1e684c569b60c52852625cddb5b8566c88dbccd437c72151bee02bddc",
     "results/polya_3d_prolate_osc_crosscheck_iv.json": "4cee2b0d94bd99d5e298b338cff89b64e6be9ac526797ec106a56c3c157e7791",
     "results/polya_3d_prolate_tv_cert.json": "1514ef5a59a236df124f63705e28410a12254b3bd201943330565190f4ef5058",
-    "code/polya_3d_prolate_lemma35_windows_cert.c": "d1d59d34ff5b7bce22f76170a06a5610dd3e445b139a865a3319729d7d43e217",
-    "code/polya_3d_prolate_lemma36_riccati_cert.c": "f0bab0b7ac55e203d4887b79cb237febbf754ecbd33471b1fec118e6c6b06857",
-    "code/polya_3d_prolate_lemma37_angular_floor_cert.c": "e70530e023a56a218996df0ef73778b7a932f18b28fb0bc3793512253372af1e",
-    "code/polya_3d_prolate_defect_cert.c": "b2eab355e754f64bce5478b0a44e1f4d2814782a3fde34b1daab6bb01e0c0551",
-    "code/build_certs.sh": "ec11981003172fc7bb22bff74fae64fa81116c6788d3040367dd34e4a4725a60",
+    "code/polya_3d_prolate_lemma35_windows_cert.c": "1edbaa4c011f7da4688daae2a96d25e2463949dfe4460936379e4293fce5f7c4",
+    "code/polya_3d_prolate_lemma36_riccati_cert.c": "c269fd4a82b1aaf12137282147cad3cdfcc10f97112bac96c5e0b4ae9633cd1a",
+    "code/polya_3d_prolate_lemma37_angular_floor_cert.c": "002fa45b15d33506ec893c8010ab0c6298a73c9ac38df5f35a0c0308e99cc116",
+    "code/polya_3d_prolate_defect_cert.c": "764f3faadd2c6dc37ab3fbbf11c5f580083fd19607249a184da6891e5617d556",
+    "code/build_certs.sh": "182d455a1e0acc73723837241a6af2405f3bb974fb6e66ec7f3fb0a666da7a82",
     "code/polya_3d_prolate_prop34_delta_identity_proof.py": "4d992364d8b495c0a193e5dfe4fc741eb36cc9c984a8e606e032967f99fdb187",
     "code/polya_3d_prolate_bottom_state_identity_proof.py": "0bf5a823e61dab2ef8eb4a7b125e58dc10cc100864f39c2fc8f1968f7cd5a94b",
     "results/polya_3d_prolate_lemma35_windows_cert.json": "90f82e84b67684526988984250129395adb58dbe61ad234f53431731423c29bc",
-    "results/polya_3d_prolate_lemma36_riccati_cert.json": "ddd5adb3bdc99d11a6f92c0a92f870522ac406453f4bd2ec908e791487eb0ed7",
+    "results/polya_3d_prolate_lemma36_riccati_cert.json": "727e9fe13ba3fb6773bfa234f96d01f0ec95ddafb6d86090d73b048706d1b531",
     "results/polya_3d_prolate_lemma37_angular_floor_cert.json": "0156dad4f217b5d6b9f61105dc13135134df31a9f6b88b93dd2b2f254a1197a6",
     "results/polya_3d_prolate_defect_cert.json": "f1b4683f3c0cf97074fa21bf257aa55eb396bccffa3622a3afae233b5a5c99ed",
 }
@@ -217,38 +219,55 @@ def audit_lean():
         require(thm in found, f"Missing theorem axiom printout for {thm}")
         for ax in found[thm]:
             require(ax in ALLOWED_AXIOMS, f"Disallowed axiom '{ax}' in {thm}")
-    print(f"  PASS: All {len(EXPECTED_LEAN_THEOREMS)} Lean 4 theorems verified (zero sorry, standard axioms only).")
+    proc3 = subprocess.run(
+        ["lake", "env", "leanchecker", "Polya3D"],
+        cwd=str(LEAN_DIR),
+        capture_output=True,
+        text=True,
+    )
+    require(proc3.returncode == 0, f"leanchecker Polya3D failed:\n{proc3.stdout}\n{proc3.stderr}")
+    print(f"  PASS: All {len(EXPECTED_LEAN_THEOREMS)} Lean 4 theorems verified (zero sorry, standard axioms only, leanchecker exit 0).")
     return found
 
 
-def audit_c99_one(src: Path, tag: str):
+def audit_c99_one(src: Path, tag: str, use_omp: bool = True, args=None):
     require(src.exists(), f"Missing {src}")
     SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
     bin_o2 = SCRATCH_DIR / f"audit_{tag}_o2"
     bin_o0 = SCRATCH_DIR / f"audit_{tag}_o0"
-    flags = ["-fopenmp", "-frounding-math", "-fno-fast-math", "-ffp-contract=off"]
+    flags = ["-std=c99", "-frounding-math", "-fno-fast-math", "-ffp-contract=off",
+             "-mno-fma", "-fno-builtin", f"-I{CODE_DIR}"]
+    if use_omp:
+        flags.append("-fopenmp")
     for opt, out_b in (("-O2", bin_o2), ("-O0", bin_o0)):
-        r = subprocess.run(["gcc", opt, *flags, str(src), "-lm", "-o", str(out_b)], capture_output=True, text=True)
+        r = subprocess.run(["gcc", opt, *flags, str(src), "-o", str(out_b)], capture_output=True, text=True)
         require(r.returncode == 0, f"gcc {opt} failed:\n{r.stderr}")
+        dyn = subprocess.check_output(["readelf", "-d", str(out_b)], text=True)
+        require("libm.so" not in dyn, f"Found libm.so in {src.name} ({opt})!")
+        dis = subprocess.check_output(["objdump", "-d", str(out_b)], text=True)
+        fma_hits = [ln for ln in dis.splitlines() if re.search(r"\bv?f(n)?m(add|sub)", ln)]
+        require(len(fma_hits) == 0, f"Found {len(fma_hits)} FMA instructions in {src.name} ({opt})!")
 
-    dis = subprocess.check_output(["objdump", "-d", str(bin_o2)], text=True)
-    fma_hits = [ln for ln in dis.splitlines() if re.search(r"\bv?f(n)?m(add|sub)", ln)]
-    require(len(fma_hits) == 0, f"Found {len(fma_hits)} FMA instructions in O2 binary!")
-
-    st_o2 = subprocess.check_output([str(bin_o2), "--selftest"], text=True)
-    st_o0 = subprocess.check_output([str(bin_o0), "--selftest"], text=True)
-    require(st_o2 == st_o0, f"C99 {src.name}: -O2 and -O0 selftest outputs differ!")
-    require(len(st_o2.strip()) > 0, f"C99 {src.name}: empty selftest output")
-    print(f"  PASS: {src.name} compiled cleanly (-O2 & -O0), FMA=0, -O2 == -O0 bit-identical.")
-    return {"fma_instructions": 0, "o2_equals_o0": True}
+    cmd_args = list(args) if args is not None else ["--selftest"]
+    st_o2 = subprocess.check_output([str(bin_o2), *cmd_args], text=True)
+    st_o0 = subprocess.check_output([str(bin_o0), *cmd_args], text=True)
+    require(st_o2 == st_o0, f"C99 {src.name}: -O2 and -O0 outputs differ!")
+    require(len(st_o2.strip()) > 0, f"C99 {src.name}: empty output")
+    h2 = hashlib.sha256(st_o2.encode("utf-8")).hexdigest()
+    print(f"  PASS: {src.name} zero-libm (libm=0), FMA=0, -O0 == -O2 byte-identical (sha256={h2[:16]}...).")
+    return {"libm_linked": False, "fma_instructions": 0, "o2_equals_o0": True, "compare": "-O0 == -O2", "stdout_sha256": h2}
 
 
 def audit_c99():
-    print("=== 2. C99 DIRECTED-ROUNDING COMPILER & FMA=0 / O2==O0 AUDIT ===")
+    print("=== 2. C99 ZERO-LIBM DIRECTED-ROUNDING COMPILER & FMA=0 / O0==O2 AUDIT (ALL 7 BINARIES) ===")
     return {
-        "compact_grid": audit_c99_one(CODE_DIR / "polya_3d_prolate_certify.c", "cert"),
-        "oscillation": audit_c99_one(CODE_DIR / "polya_3d_prolate_osc_cert.c", "osc"),
-        "tv": audit_c99_one(CODE_DIR / "polya_3d_prolate_tv_cert.c", "tv"),
+        "compact_grid": audit_c99_one(CODE_DIR / "polya_3d_prolate_certify.c", "cert", use_omp=True, args=["--selftest"]),
+        "oscillation": audit_c99_one(CODE_DIR / "polya_3d_prolate_osc_cert.c", "osc", use_omp=True, args=["--selftest"]),
+        "tv": audit_c99_one(CODE_DIR / "polya_3d_prolate_tv_cert.c", "tv", use_omp=True, args=["--selftest"]),
+        "lemma35_windows": audit_c99_one(CODE_DIR / "polya_3d_prolate_lemma35_windows_cert.c", "l35", use_omp=False, args=[]),
+        "lemma36_riccati": audit_c99_one(CODE_DIR / "polya_3d_prolate_lemma36_riccati_cert.c", "l36", use_omp=False, args=[]),
+        "lemma37_angular_floor": audit_c99_one(CODE_DIR / "polya_3d_prolate_lemma37_angular_floor_cert.c", "l37", use_omp=False, args=[]),
+        "defect": audit_c99_one(CODE_DIR / "polya_3d_prolate_defect_cert.c", "def", use_omp=False, args=[]),
     }
 
 
@@ -493,6 +512,8 @@ def main():
         LEAN_DIR / "Polya3D" / "SchwarzianSOS.lean",
         LEAN_DIR / "Polya3D" / "LegendreAndAbel.lean",
         LEAN_DIR / "Polya3D" / "RegimeAssembly.lean",
+        CODE_DIR / "iv_zerolibm.h",
+        CODE_DIR / "c99_zerolibm_cert.json",
         CODE_DIR / "polya_3d_prolate_lemmas12_cert.py",
         CODE_DIR / "polya_3d_prolate_endpoints_cert.py",
         CODE_DIR / "polya_3d_prolate_hf_iv_cert.py",

@@ -23,29 +23,26 @@
  *  (M1) explicit m = 1 (x = 1): upper bound of B(1) = 1 - sqrt(3)/2 + 1/(8 sqrt(3/2))
  *       is < 1/4; also m = 2, 3 point values.
  *
- * Output: JSON on stdout. Build:
- *   cc -std=c99 -O0|-O2 -frounding-math -fno-fast-math -ffp-contract=off -mno-fma \
- *      polya_3d_prolate_defect_cert.c -lm
+ * Output: JSON on stdout. Build (zero libm, MT-401):
+ *   cc -std=c99 -O0|-O2 -frounding-math -fno-fast-math -ffp-contract=off -mno-fma -fno-builtin \
+ *      polya_3d_prolate_defect_cert.c
  * Signed-by: mik-tf <mik-tf@noreply.invalid>
  */
-#include <fenv.h>
-#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#define IV_ZEROLIBM_PRIMITIVES_ONLY
+#include "iv_zerolibm.h"
 
-#pragma STDC FENV_ACCESS ON
-
-static volatile double vz = 0.0;
-/* all arithmetic below runs in FE_UPWARD */
-static double up_add(double a, double b) { return a + b + vz; }
-static double dn_add(double a, double b) { return -((-a) + (-b) + vz); }
-static double up_sub(double a, double b) { return a - b + vz; }
-static double dn_sub(double a, double b) { return -((b - a) + vz); }
-static double up_mul(double a, double b) { return a * b + vz; }
-static double dn_mul(double a, double b) { return -(((-a) * b) + vz); }
-static double up_div(double a, double b) { return a / b + vz; } /* b > 0 */
-static double dn_div(double a, double b) { return -(((-a) / b) + vz); }
-static double up_sqrt(double a) { return sqrt(a + vz); }
+/* all arithmetic below runs in FE_UPWARD via SSE MXCSR (zero libm) */
+static double up_add(double a, double b) { return iv_add_ru(a, b); }
+static double dn_add(double a, double b) { return iv_add_rd(a, b); }
+static double up_sub(double a, double b) { return iv_sub_ru(a, b); }
+static double dn_sub(double a, double b) { return iv_sub_rd(a, b); }
+static double up_mul(double a, double b) { return iv_mul_ru(a, b); }
+static double dn_mul(double a, double b) { return iv_mul_rd(a, b); }
+static double up_div(double a, double b) { return iv_div_ru(a, b); } /* b > 0 */
+static double dn_div(double a, double b) { return iv_div_rd(a, b); }
+static double up_sqrt(double a) { return iv_sqrt_ru(a); }
 static double dn_sqrt(double a)
 { /* a >= 0: s >= sqrt(a) so a/s <= sqrt(a) */
     if (a <= 0.0) return 0.0;
@@ -80,7 +77,7 @@ static double nuB_dn(double x)
 int main(int argc, char **argv)
 {
     (void)argc; (void)argv;
-    if (fesetround(FE_UPWARD) != 0) { fprintf(stderr, "fesetround failed\n"); return 2; }
+    iv_set_upward();
     int ok = 1;
 
     /* sanity of directed rounding */

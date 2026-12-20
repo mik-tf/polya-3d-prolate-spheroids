@@ -23,19 +23,20 @@ Since Pólya's inequality is invariant under similarity, every prolate spheroid 
 - `paper.md` / `polya-3d-prolate-spheroids.pdf`: full research manuscript.
 - `intro/intro.md` / `intro/can-a-drum-outrun-its-volume.pdf`: plain-language companion introduction.
 - `figures/`, `intro/figures/`: figures of the paper and the introduction.
-- `code/`: interval certifiers (Python `mpmath.iv` and C with directed rounding) and proof scripts for each regime and lemma.
-- `code/verify_all_seams_3d.py`: cover check; pins and verifies the SHA-256 hashes of all certified code and result files, reruns the proof scripts and builds the Lean development.
+- `code/`: standalone zero-`libm` C99 directed-rounding interval certifiers (`code/iv_zerolibm.h`, `code/build_certs.sh`, `code/c99_zerolibm_cert.json`), Python `mpmath.iv` certifiers, and symbolic proof scripts for each regime and lemma.
+- `code/verify_all_seams_3d.py`: cover check; pins and verifies the SHA-256 hashes of all certified code and result files, audits all seven C99 binaries (`libm=0`, `FMA=0`, `-O0 == -O2`), reruns the proof scripts, and checks the Lean development with `lake build` and `leanchecker`.
 - `code/make_figures.py`: reproducible figure generator (`figures/`, `intro/figures/`).
 - `results/`: certificate JSON files and the seam audit.
-- `lean/`: standalone zero-Mathlib Lean 4 (`v4.36.0`) development (`Polya3D`, 15 theorems with `#print axioms`, axioms only `propext`, `Quot.sound`, `Classical.choice`, 0 `sorry`).
+- `lean/`: standalone zero-Mathlib Lean 4 (`v4.36.0`) development (`Polya3D`, 15 theorems with `#print axioms`, verified by `lake build` and `lake env leanchecker Polya3D`, axioms only `propext`, `Quot.sound`, `Classical.choice`, 0 `sorry`).
 
 ## Verification
 
-Requires Python 3 with `mpmath`, a C compiler, and Lean 4 `v4.36.0` (via `elan`).
+Requires Python 3 with `mpmath` and `sympy`, a C99 compiler (`gcc`), and Lean 4 `v4.36.0` (via `elan`).
 
 ```bash
-python3 code/verify_all_seams_3d.py --strict
-cd lean && lake build
+bash code/build_certs.sh --quick
+python3 -O code/verify_all_seams_3d.py --strict
+cd lean && lake build && lake env leanchecker Polya3D
 ```
 
 ## License

@@ -15,9 +15,10 @@
 # In both modes the stdout JSON of the four lemma certificates is compared byte for byte with
 # results/<name>.json ("pinned" lines).
 #
-# Flags: -std=c99 -frounding-math -fno-fast-math -ffp-contract=off -mno-fma
-# Exit 0 only if every build succeeds, every vfmadd/vfmsub/vfnmadd count is 0, every run exits 0,
-# every -O0 output equals its -O2 output byte for byte and every pinned comparison matches.
+# Flags (zero-libm, MT-401): -std=c99 -frounding-math -fno-fast-math -ffp-contract=off -mno-fma -fno-builtin
+# Exit 0 only if every build succeeds without -lm, readelf -d shows 0 libm.so.6,
+# every vfmadd/vfmsub/vfnmadd count is 0, every run exits 0, every -O0 output equals
+# its -O2 output byte for byte (sha256sum + cmp -s), and every pinned comparison matches.
 #
 # Signed-by: mik-tf <mik-tf@noreply.invalid>
 set -euo pipefail
@@ -32,7 +33,7 @@ SRC="$(cd "$(dirname "$0")" && pwd)"
 RES="$(cd "$SRC/../results" && pwd)"
 mkdir -p "$OUT"
 CC="${CC:-gcc}"
-FLAGS="-std=c99 -frounding-math -fno-fast-math -ffp-contract=off -mno-fma"
+FLAGS="-std=c99 -frounding-math -fno-fast-math -ffp-contract=off -mno-fma -fno-builtin"
 OMP_SRCS="polya_3d_prolate_osc_cert polya_3d_prolate_tv_cert polya_3d_prolate_certify"
 ALL="polya_3d_prolate_lemma35_windows_cert polya_3d_prolate_lemma36_riccati_cert \
 polya_3d_prolate_lemma37_angular_floor_cert polya_3d_prolate_defect_cert \
@@ -45,10 +46,12 @@ for s in $ALL; do
   extra=""
   case " $OMP_SRCS " in *" $s "*) extra="-fopenmp";; esac
   for O in O0 O2; do
-    "$CC" $FLAGS -$O $extra -I"$SRC" "$SRC/$s.c" -o "$OUT/$s.$O" -lm
+    "$CC" $FLAGS -$O $extra -I"$SRC" "$SRC/$s.c" -o "$OUT/$s.$O"
     n=$(objdump -d "$OUT/$s.$O" | grep -cE 'vf(n)?m(add|sub)' || true)
-    echo "build $s -$O fma_count=$n"
+    lm=$(readelf -d "$OUT/$s.$O" | grep -c 'libm\.so' || true)
+    echo "build $s -$O FMA=$n libm=$lm"
     [ "$n" = "0" ] || fail=1
+    [ "$lm" = "0" ] || fail=1
   done
 done
 RUNS=(
@@ -72,16 +75,18 @@ for r in "${RUNS[@]}"; do
     ( cd "run_$O" && OMP_NUM_THREADS="${OMP_NUM_THREADS:-8}" "../$s.$O" $a > "$tag.out" 2> "$tag.err" ) \
       || { echo "run $tag -$O FAILED"; fail=1; }
   done
-  if diff -q "run_O0/$tag.out" "run_O2/$tag.out" >/dev/null; then
-    echo "run $tag O0==O2 stdout identical ($(wc -c < "run_O2/$tag.out") bytes)"
+  h0=$(sha256sum "run_O0/$tag.out" | awk '{print $1}')
+  h2=$(sha256sum "run_O2/$tag.out" | awk '{print $1}')
+  if [ "$h0" = "$h2" ] && cmp -s "run_O0/$tag.out" "run_O2/$tag.out"; then
+    echo "run $tag -O0 == -O2 stdout identical ($(wc -c < "run_O2/$tag.out") bytes, sha256=$h2)"
   else
-    echo "run $tag O0!=O2 stdout DIFFERS"; fail=1
+    echo "run $tag stdout DIFFERS between O0 and O2"; fail=1
   fi
 done
 for f in run_O2/*.json; do
   [ -e "$f" ] || continue
   b=$(basename "$f")
-  if cmp -s "run_O0/$b" "$f"; then echo "file $b O0==O2 identical"; else echo "file $b O0!=O2 DIFFERS"; fail=1; fi
+  if cmp -s "run_O0/$b" "$f"; then echo "file $b O0==O2 identical"; else echo "file $b mismatch between optimization levels"; fail=1; fi
 done
 for s in $PINNED; do
   got="run_O2/${s}_.out"

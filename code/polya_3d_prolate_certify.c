@@ -19,10 +19,10 @@
  *        tau, integrand t1) dominates the exact Langer integrand in y = ln tanh(mu/2), so it is conservative: with
  *        w = e^{2 tau} - 1, d = g*b, the difference t1 - t1_exact equals
  *        d(w+1)(4 - 3d + d w) / (4 sqrt(w) (1 + b w)^{1/2} (1 + d w)^{3/2}) >= 0 (0 <= d <= 1).
- *     4. Compile strictly with:
- *          gcc -O2 -fopenmp -frounding-math -fno-fast-math -ffp-contract=off
- *        Verify FMA=0 via objdump, verify -O2 == -O0 bit-identical, and cross-check
- *        diff == 0 against independent 50-digit mpmath.iv!
+ *     4. Zero-libm directed-rounding arithmetic (iv_zerolibm.h, MT-401):
+ *          gcc -std=c99 -O0|-O2 -fopenmp -frounding-math -fno-fast-math -ffp-contract=off -mno-fma -fno-builtin
+ *        NO -lm flag: verify readelf -d has ZERO libm.so.6, objdump -d has FMA=0,
+ *        -O2 == -O0 byte-identical, and cross-check diff == 0 against independent 50-digit mpmath.iv!
  *     5. Delta band mode: `--delta <strip> <lam_floor> <lam_top> <out_json>` runs the same box
  *        descent on one strip but stops at lam_floor (the archived full-grid lam_max of that strip)
  *        instead of 9.86, certifying only [lam_floor, lam_top]. Used when the high-frequency
@@ -32,151 +32,100 @@
 
 #pragma STDC FENV_ACCESS ON
 
-#include <fenv.h>
 #include <float.h>
-#include <math.h>
 #include <omp.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "iv_zerolibm.h"
 
 /* Certified IEEE-754 bounds on pi */
-static const double PI_LO = 3.141592653589793115997963468544185161590576171875; /* <= pi */
-static const double PI_UP = 3.141592653589793560087173318606801331043243408203; /* >= pi */
+static const double PI_LO = IV_PI_LO; /* <= pi */
+static const double PI_UP = IV_PI_HI; /* >= pi */
 
-/* All arithmetic helpers assume FE_UPWARD is active unless switching briefly to FE_TONEAREST for libm/IO */
-static inline double up_add(double a, double b) { return a + b; }
-static inline double dn_add(double a, double b) { return -((-a) + (-b)); }
-static inline double up_sub(double a, double b) { return a - b; }
-static inline double dn_sub(double a, double b) { return -(b - a); }
-static inline double up_mul(double a, double b) { return a * b; }
-static inline double dn_mul(double a, double b) { return -((-a) * b); }
-static inline double up_div(double a, double b) { return a / b; }           /* b > 0 */
-static inline double dn_div(double a, double b) { return -((-a) / b); }     /* b > 0 */
+/* All arithmetic helpers assume FE_UPWARD is active via SSE MXCSR (zero libm) */
+static inline double up_add(double a, double b) { return iv_add_ru(a, b); }
+static inline double dn_add(double a, double b) { return iv_add_rd(a, b); }
+static inline double up_sub(double a, double b) { return iv_sub_ru(a, b); }
+static inline double dn_sub(double a, double b) { return iv_sub_rd(a, b); }
+static inline double up_mul(double a, double b) { return iv_mul_ru(a, b); }
+static inline double dn_mul(double a, double b) { return iv_mul_rd(a, b); }
+static inline double up_div(double a, double b) { return iv_div_ru(a, b); } /* b > 0 */
+static inline double dn_div(double a, double b) { return iv_div_rd(a, b); } /* b > 0 */
 
-/* Self-verifying sqrt bounds (zero trust in libm rounding mode) */
-static inline double up_sqrt(double a) {
-    if (a <= 0.0) return 0.0;
-    double s = sqrt(a);
-    while (dn_mul(s, s) < a) s = nextafter(s, INFINITY);
-    return s;
-}
+/* Self-verifying hardware sqrtsd bounds (zero libm) */
+static inline double up_sqrt(double a) { return iv_sqrt_ru(a); }
+static inline double dn_sqrt(double a) { return iv_sqrt_rd(a); }
 
-static inline double dn_sqrt(double a) {
-    if (a <= 0.0) return 0.0;
-    double s = sqrt(a);
-    while (s > 0.0 && up_mul(s, s) > a) s = nextafter(s, 0.0);
-    return s;
-}
-
-/* Self-verifying pow(x, 4/3) upper bound: returns g >= x^{4/3} certified via g^3 >= x^4 */
+/* Self-verifying pow(x, 4/3) upper bound: returns g >= x^{4/3} certified via g^3 >= x^4 (zero libm) */
 static inline double up_pow_4_3(double x_hi) {
-    fesetround(FE_TONEAREST);
-    double g = pow(x_hi, 4.0 / 3.0);
-    fesetround(FE_UPWARD);
     double x2 = up_mul(x_hi, x_hi);
     double x4 = up_mul(x2, x2);
-    while (dn_mul(dn_mul(g, g), g) < x4) g = nextafter(g, INFINITY);
+    double g = iv_cbrt_pt_hi(x4);
+    while (dn_mul(dn_mul(g, g), g) < x4) g = iv_bit_up1(g);
     return g;
 }
 
-/* Self-verifying a^2 = rho^{-4/3} interval [a2_lo, a2_hi] certified via a2^3 * rho^4 */
+/* Self-verifying a^2 = rho^{-4/3} interval [a2_lo, a2_hi] certified via a2^3 * rho^4 (zero libm) */
 static inline void iv_a2_from_rho(double rho_lo, double rho_hi, double *a2_lo, double *a2_hi) {
-    fesetround(FE_TONEAREST);
-    double lo = pow(rho_hi, -4.0 / 3.0);
-    double hi = pow(rho_lo, -4.0 / 3.0);
-    fesetround(FE_UPWARD);
     double rhi4 = up_mul(up_mul(rho_hi, rho_hi), up_mul(rho_hi, rho_hi));
     double rlo4 = dn_mul(dn_mul(rho_lo, rho_lo), dn_mul(rho_lo, rho_lo));
-    while (lo > 0.0 && up_mul(up_mul(up_mul(lo, lo), lo), rhi4) > 1.0) lo = nextafter(lo, 0.0);
-    while (dn_mul(dn_mul(dn_mul(hi, hi), hi), rlo4) < 1.0) hi = nextafter(hi, INFINITY);
+    double lo = dn_div(1.0, iv_cbrt_pt_hi(rhi4));
+    double hi = up_div(1.0, iv_cbrt_pt_lo(rlo4));
+    while (lo > 0.0 && up_mul(up_mul(up_mul(lo, lo), lo), rhi4) > 1.0) lo = iv_bit_dn1(lo);
+    while (dn_mul(dn_mul(dn_mul(hi, hi), hi), rlo4) < 1.0) hi = iv_bit_up1(hi);
     *a2_lo = lo;
     *a2_hi = hi;
 }
 
-/* Padded libm trig/hyperbolic enclosures (64*DBL_EPSILON safety padding on top of glibc <= 0.51 ULP) */
+/* Certified zero-libm Taylor trig/hyperbolic enclosures (NO libm calls!) */
 static inline void sin_cos_iv(double x, double *s_lo, double *s_hi, double *c_lo, double *c_hi) {
-    fesetround(FE_TONEAREST);
-    double s = sin(x);
-    double c = cos(x);
-    fesetround(FE_UPWARD);
-    const double pad = 64.0 * DBL_EPSILON;
-    *s_lo = dn_sub(s, pad);
-    *s_hi = up_add(s, pad);
-    if (*s_lo < -1.0) *s_lo = -1.0;
-    if (*s_hi > 1.0) *s_hi = 1.0;
-    *c_lo = dn_sub(c, pad);
-    *c_hi = up_add(c, pad);
-    if (*c_lo < -1.0) *c_lo = -1.0;
-    if (*c_hi > 1.0) *c_hi = 1.0;
+    iv s, c;
+    iv_sincos_pt_0_pi(x, &s, &c);
+    *s_lo = s.lo; *s_hi = s.hi;
+    *c_lo = c.lo; *c_hi = c.hi;
 }
 
 static inline void sinh_cosh_iv(double x, double *sh_lo, double *sh_hi, double *ch_lo, double *ch_hi) {
-    if (x <= 0.0) {
-        *sh_lo = 0.0; *sh_hi = 0.0;
-        *ch_lo = 1.0; *ch_hi = 1.0;
-        return;
-    }
-    fesetround(FE_TONEAREST);
-    double sh = sinh(x);
-    double ch = cosh(x);
-    fesetround(FE_UPWARD);
-    double pad_sh = up_mul(64.0 * DBL_EPSILON, up_add(1.0, sh));
-    double pad_ch = up_mul(64.0 * DBL_EPSILON, up_add(1.0, ch));
-    *sh_lo = dn_sub(sh, pad_sh);
-    if (*sh_lo < 0.0) *sh_lo = 0.0;
-    *sh_hi = up_add(sh, pad_sh);
-    *ch_lo = dn_sub(ch, pad_ch);
-    if (*ch_lo < 1.0) *ch_lo = 1.0;
-    *ch_hi = up_add(ch, pad_ch);
+    iv sh, ch;
+    iv_sinhcosh_pt(x, &sh, &ch);
+    *sh_lo = sh.lo;
+    *sh_hi = sh.hi;
+    *ch_lo = ch.lo;
+    *ch_hi = ch.hi;
 }
 
-/* Certified upper bound on mu_0 = asinh(sh0_hi) verified by sinh_lo(mu0_hi) >= sh0_hi */
+/* Certified upper bound on mu_0 = asinh(sh0_hi) verified by sinh_lo(mu0_hi) >= sh0_hi (zero libm) */
 static inline double up_asinh(double sh0_hi) {
-    fesetround(FE_TONEAREST);
-    double m = asinh(sh0_hi);
-    fesetround(FE_UPWARD);
+    double m = iv_asinh_pos(iv_pt(sh0_hi)).hi;
     double sh_lo, sh_hi, ch_lo, ch_hi;
     sinh_cosh_iv(m, &sh_lo, &sh_hi, &ch_lo, &ch_hi);
     while (sh_lo < sh0_hi) {
-        m = up_add(m, up_mul(64.0 * DBL_EPSILON, up_add(1.0, m)));
+        m = iv_bit_up1(m);
         sinh_cosh_iv(m, &sh_lo, &sh_hi, &ch_lo, &ch_hi);
     }
     return m;
 }
 
-/* Certified lower bound on asinh(sh_lo) verified by sinh_hi(m) <= sh_lo */
+/* Certified lower bound on asinh(sh_lo) verified by sinh_hi(m) <= sh_lo (zero libm) */
 static inline double dn_asinh(double sh_lo) {
     if (sh_lo <= 0.0) return 0.0;
-    fesetround(FE_TONEAREST);
-    double m = asinh(sh_lo);
-    fesetround(FE_UPWARD);
+    double m = iv_asinh_pos(iv_pt(sh_lo)).lo;
+    if (m < 0.0) m = 0.0;
     double sh_l, sh_h, ch_l, ch_h;
     sinh_cosh_iv(m, &sh_l, &sh_h, &ch_l, &ch_h);
     while (m > 0.0 && sh_h > sh_lo) {
-        m = dn_sub(m, up_mul(64.0 * DBL_EPSILON, up_add(1.0, m)));
+        m = iv_bit_dn1(m);
         if (m < 0.0) { m = 0.0; break; }
         sinh_cosh_iv(m, &sh_l, &sh_h, &ch_l, &ch_h);
     }
     return m;
 }
 
-/* Certified upper bound on atan2(y, x) for y in [y_lo, y_hi] (y_lo >= 0), x in [x_lo, x_hi] */
+/* Certified zero-libm upper bound on atan2(y, x) for y in [y_lo, y_hi] (y_lo >= 0), x in [x_lo, x_hi] */
 static inline double atan2_iv_up(double y_lo, double y_hi, double x_lo, double x_hi) {
-    (void)x_hi;
-    if (y_lo < 0.0) y_lo = 0.0;
-    double y_use = (x_lo < 0.0) ? y_lo : y_hi;
-    double x_use = x_lo;
-    if (y_use <= 0.0) {
-        return (x_use >= 0.0) ? 0.0 : PI_UP;
-    }
-    fesetround(FE_TONEAREST);
-    double a = atan2(y_use, x_use);
-    fesetround(FE_UPWARD);
-    double res = up_add(a, up_mul(64.0 * DBL_EPSILON, up_add(1.0, PI_UP)));
-    if (res > PI_UP) res = PI_UP;
-    return res;
+    return iv_atan2_up(y_lo, y_hi, x_lo, x_hi);
 }
 
 /* ============================================================================
@@ -308,7 +257,7 @@ static int compute_ang_eigs_lb(int m, int p, double c2_lo, double c2_hi, double 
                                double *out_lb, int max_out) {
     /* Choose matrix dimension N safely so tail_lb > Lam_cap + 2*c2_hi + 200 */
     double target = up_add(Lam_cap, up_add(up_mul(2.0, c2_hi), 200.0));
-    int r_need = (int)ceil(sqrt(target)) + 20;
+    int r_need = (int)iv_ceil(up_sqrt(target)) + 20;
     int N = (r_need - (m + p)) / 2 + 12;
     if (N < 16) N = 16;
 
@@ -582,13 +531,13 @@ static int radial_zeros_ub(int m, double Lam_lb, double c2_hi, double sh0_hi, do
         for (int k = 0; k < M_RAD; k++) {
             double mu_next;
             if (k < 40 && mu_start < 0.05 * mu0_hi) {
-                /* Geometric ramp from mu_start to 0.05*mu0_hi */
-                double target = 0.05 * mu0_hi;
-                fesetround(FE_TONEAREST);
-                double frac = (double)(k + 1) / 40.0;
-                mu_next = mu_start * pow(target / mu_start, frac);
-                fesetround(FE_UPWARD);
-                if (mu_next <= mu_cur) mu_next = nextafter(mu_cur, INFINITY);
+                /* Geometric ramp from mu_start to 0.05*mu0_hi (zero-libm split point) */
+                double target = up_mul(0.05, mu0_hi);
+                double frac = up_div((double)(k + 1), 40.0);
+                double ratio_t = up_div(target, mu_start);
+                double log_r = iv_log_pt(ratio_t).hi;
+                mu_next = up_mul(mu_start, iv_exp_pt(up_mul(frac, log_r)).hi);
+                if (mu_next <= mu_cur) mu_next = iv_bit_up1(mu_cur);
             } else {
                 int rem_steps = M_RAD - k;
                 double step = up_div(up_sub(mu0_hi, mu_cur), (double)rem_steps);
@@ -725,15 +674,13 @@ static const HfStrip HF1_STRIPS[27] = {
     { 24,  25, 49,  50, 5329.0 },
 };
 
-/* Certified upper bound on lam_lo such that weyl_lb(lam_lo) >= target_N */
+/* Certified upper bound on lam_lo such that weyl_lb(lam_lo) >= target_N (zero libm) */
 static inline double lam_for_weyl_ge(int target_N) {
     if (target_N <= 0) return 0.0;
-    fesetround(FE_TONEAREST);
-    double x = (4.5 * PI_UP) * (double)target_N;
-    double lam = pow(x, 2.0 / 3.0);
-    fesetround(FE_UPWARD);
+    double x = up_mul(up_mul(4.5, PI_UP), (double)target_N);
+    double lam = iv_cbrt_pt_hi(up_mul(x, x));
     while (weyl_lb(lam) < (double)target_N) {
-        lam = nextafter(lam, INFINITY);
+        lam = iv_bit_up1(lam);
     }
     return lam;
 }
@@ -805,9 +752,9 @@ static int certify_strip_recursive(double r2_lo, double r2_hi, double r1_lo, dou
     double mid_hi = up_mul(0.5, up_add(r2_lo, r1_hi));
     /* Use the EXACT binary midpoint (r2_lo + r1_hi)/2 as exact double!
      * For exactness, r2_lo <= mid <= r1_hi; left is [r2_lo, mid], right is [mid, r1_hi]! */
-    fesetround(FE_TONEAREST);
-    double mid = 0.5 * (r2_lo + r1_hi);
-    fesetround(FE_UPWARD);
+    iv_set_nearest();
+    double mid = iv_op(0.5) * (iv_op(r2_lo) + iv_op(r1_hi));
+    iv_set_upward();
     (void)mid_lo; (void)mid_hi;
     if (mid <= r2_hi || mid >= r1_lo) return 0;
     if (!certify_strip_recursive(r2_lo, r2_hi, mid, mid, lam_top, depth + 1, sub_strips, total_boxes, min_margin))
@@ -818,10 +765,8 @@ static int certify_strip_recursive(double r2_lo, double r2_hi, double r1_lo, dou
 }
 
 int main(int argc, char **argv) {
-    if (fesetround(FE_UPWARD) != 0) {
-        fprintf(stderr, "FATAL: fesetround(FE_UPWARD) failed\n");
-        return 1;
-    }
+    iv_set_upward();
+    iv_init_tables();
 
     if (argc >= 2 && strcmp(argv[1], "--selftest") == 0) {
         const double pts[8][2] = {
@@ -839,10 +784,10 @@ int main(int argc, char **argv) {
             int mmax = 0;
             int nub = count_prolate_ub(r, r, lam, &mmax);
             double w = weyl_lb(lam);
-            fesetround(FE_TONEAREST);
+            iv_set_nearest();
             printf("PT rho=%.4f lam=%7.1f | N_ub=%6d | W_lb=%9.2f | margin=%+8.2f | m_max=%2d\n",
                    r, lam, nub, w, w - (double)nub, mmax);
-            fesetround(FE_UPWARD);
+            iv_set_upward();
         }
         return 0;
     }
@@ -851,10 +796,10 @@ int main(int argc, char **argv) {
      * Certifies strip i for lam in [lam_floor, lam_top] only (same boxes, same rho bisection). */
     if (argc >= 6 && strcmp(argv[1], "--delta") == 0) {
         int i = atoi(argv[2]);
-        fesetround(FE_TONEAREST);
+        iv_set_nearest();
         double lam_floor = atof(argv[3]);
         double lam_top = atof(argv[4]);
-        fesetround(FE_UPWARD);
+        iv_set_upward();
         if (i < 0 || i > 26 || !(lam_floor >= 9.86) || !(lam_top > lam_floor)) {
             fprintf(stderr, "FATAL: bad --delta arguments\n");
             return 1;
@@ -881,7 +826,7 @@ int main(int argc, char **argv) {
             double b_hi = (s == n_init - 1) ? r1_hi : up_div((double)(Nlo * (n_init - s - 1) + Nhi * (s + 1)), (double)Q);
             if (!certify_strip_recursive(a_lo, a_hi, b_lo, b_hi, lam_top, 0, &sub, &boxes, &mm)) ok = 0;
         }
-        fesetround(FE_TONEAREST);
+        iv_set_nearest();
         printf("  Delta strip %2d [%d/%d, %d/%d] lam in [%.1f, %.1f] | %s | sub=%3d boxes=%5d | min_margin=%+7.2f\n",
                i, S->p_lo, S->q_lo, S->p_hi, S->q_hi, lam_floor, lam_top, ok ? "PASS" : "FAIL", sub, boxes, mm);
         FILE *fp = fopen(argv[5], "w");
@@ -900,7 +845,7 @@ int main(int argc, char **argv) {
 
     #pragma omp parallel for schedule(dynamic, 1)
     for (int i = 0; i < 27; i++) {
-        fesetround(FE_UPWARD);
+        iv_set_upward();
         double r2_lo = dn_div((double)HF1_STRIPS[i].p_lo, (double)HF1_STRIPS[i].q_lo);
         double r2_hi = up_div((double)HF1_STRIPS[i].p_lo, (double)HF1_STRIPS[i].q_lo);
         double r1_lo = dn_div((double)HF1_STRIPS[i].p_hi, (double)HF1_STRIPS[i].q_hi);
@@ -933,16 +878,16 @@ int main(int argc, char **argv) {
 
         #pragma omp critical
         {
-            fesetround(FE_TONEAREST);
+            iv_set_nearest();
             printf("  Strip %2d [%d/%d, %d/%d] lam<=%6.0f | %s | sub=%3d boxes=%5d | min_margin=%+7.2f\n",
                    i, HF1_STRIPS[i].p_lo, HF1_STRIPS[i].q_lo, HF1_STRIPS[i].p_hi, HF1_STRIPS[i].q_hi,
                    HF1_STRIPS[i].lam_start, ok ? "PASS" : "FAIL", sub, boxes, mm);
             fflush(stdout);
-            fesetround(FE_UPWARD);
+            iv_set_upward();
         }
     }
 
-    fesetround(FE_TONEAREST);
+    iv_set_nearest();
     int total_fail = 0, total_sub = 0, total_boxes = 0;
     double global_min_margin = 1e30;
     for (int i = 0; i < 27; i++) {

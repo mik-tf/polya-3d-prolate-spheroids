@@ -2,7 +2,7 @@
 title: "Can a drum outrun its volume? An introduction to Pólya's conjecture on prolate spheroids"
 description: "A plain-language companion introduction to Pólya's Conjecture for the Dirichlet Laplacian on Three-Dimensional Prolate Spheroids."
 author: "Michaël Perreault"
-date: "2026-12-11"
+date: "2026-12-20"
 format: "article"
 mainfont: "Latin Modern Roman"
 mainfontoptions: "SmallCapsFont=Latin Modern Roman Caps"
@@ -18,11 +18,13 @@ date_footer: "YYYY-MM-DD"
 header_title: "Can a drum outrun its volume?"
 ---
 
+Michaël Perreault, ORCID 0009-0003-0017-7658, Independent researcher.
+
 **Abstract.** This companion introduction explains the ideas behind *Pólya's Conjecture for the Dirichlet Laplacian on Three-Dimensional Prolate Spheroids*: why the planar method stops at dimension two, and how separation of variables, phase counting and a certified seven-regime cover settle Pólya's question for every prolate spheroid.
 
 **Keywords.** Pólya conjecture; drum eigenvalues; three-dimensional prolate spheroids; Weyl volume law; separation of variables; phase counting; seven-regime cover.
 
-*Version 1.1, 2026-12-11. Concept DOI: https://doi.org/10.5281/zenodo.25026359. This text is licensed under CC BY 4.0.*
+*Version 2.0, 2026-12-20. Concept DOI: https://doi.org/10.5281/zenodo.25026359. This text is licensed under CC BY 4.0.*
 
 # The question {#sec.question}
 
@@ -81,7 +83,7 @@ How do we count zeros of a solution of $R''+QR=0$? Near a turning point, where $
 
 $$\text{number of zeros}\ \le\ \frac1\pi\int\sqrt{Q}\;+\;\frac14\;+\;\text{(small certified error)}.$$
 
-The constant $\frac14$ comes from the Airy function and is exactly the Dirichlet boundary correction in the two-term Weyl law. The small error comes from three sources: the deviation of $Q$ from a linear function near the turning point, the behavior on the forbidden side, and the tail. All three are bounded by explicit constants, computed in interval arithmetic: for instance the oscillatory constant of the radial problem is at most $0.0743/\nu$, where $\nu=m/c$ is a scaled azimuthal number. A matching lower bound places every angular eigenvalue at or above its semiclassical value.
+The constant $\frac14$ comes from the Airy function and is exactly the Dirichlet boundary correction in the two-term Weyl law. The small error comes from three sources: the deviation of $Q$ from a linear function near the turning point, the behavior on the forbidden side, and the tail. All three are bounded by explicit constants, computed in interval arithmetic: for instance the oscillatory constant of the radial problem is at most $0.0743/m$, where $m\ge1$ is the azimuthal order. A matching lower bound places every angular eigenvalue at or above its semiclassical value.
 
 Summing these bounds over all $(m,l)$ turns the eigenvalue count into a volume in phase space, which is exactly Weyl's term, minus a positive multiple of $\lambda$ coming from the boundary, plus errors of smaller order. When the energy is large enough, the boundary gain wins and Pólya's inequality follows.
 
@@ -97,6 +99,8 @@ Summing these bounds over all $(m,l)$ turns the eigenvalue count into a volume i
 6. *Moderate high energy.* From a shape-dependent start up to $\lambda=102400$, the phase bounds are checked on $488$ rectangles.
 7. *The tail.* Above $\lambda=102400$ the phase bounds win uniformly, with net margin at least $0.055\,\lambda$.
 
+Figure 2 maps these seven regions onto the $(\rho,\lambda)$ quarter plane and shows how their boundaries overlap.
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.52\linewidth]{figures/fig2_seven_regimes.pdf}
@@ -109,9 +113,11 @@ Every vertical line $\rho\in(0,1]$ in Figure 2 passes from the Faber-Krahn floor
 
 A proof that rests on hundreds of thousands of numerical checks must make each one rigorous. Three layers do this.
 
-* *Directed rounding.* The key constants are computed with upward IEEE 754 rounding using only $+$, $-$, $\times$, $/$ and $\sqrt{\ }$, so upper bounds are guaranteed, and a second interval arithmetic system reproduces every constant.
-* *A cover check.* An exact rational program reads the certificate files, checks that all seven regimes overlap at every seam, and pins every file hash.
-* *Lean.* The case split into seven regimes, monotonicity steps and algebraic identities are checked in Lean 4 [dMU21] from rational hypotheses, proving the theorem for all $\rho\in(0,1]$ and every $\lambda\ge0$.
+* *Directed rounding.* All seven C99 certifiers compute their enclosures in standalone zero-`libm` IEEE 754 directed rounding using only hardware $+$, $-$, $\times$, $/$ and $\sqrt{\ }$, verified for zero fused multiply-add instructions and bit-identical `-O0` and `-O2` transcripts, and a second interval arithmetic system (`mpmath.iv`) cross-checks every Pillar 1 constant.
+* *A cover check.* An exact rational program reads the certificate files, checks that all seven regimes overlap at every seam, audits all seven C99 binaries, and pins every file hash.
+* *Lean.* The case split into seven regimes, monotonicity steps and algebraic identities are checked in Lean 4 [dMU21] (including external kernel verification via `leanchecker`) from rational hypotheses, proving the theorem for all $\rho\in(0,1]$ and every $\lambda\ge0$.
+
+Together these three layers separate the logical assembly from the certified numerical bounds so that every transition can be audited independently.
 
 # What next {#sec.next}
 

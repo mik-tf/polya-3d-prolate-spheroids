@@ -2,7 +2,7 @@
 title: "Pólya's Conjecture for the Dirichlet Laplacian on Three-Dimensional Prolate Spheroids"
 description: "A proof that every three-dimensional prolate spheroid satisfies Pólya's inequality for Dirichlet eigenvalues, by separation of variables, Langer-Airy phase bounds, a seven-regime certified cover and a Lean 4 assembly."
 author: "Michaël Perreault"
-date: "2026-12-11"
+date: "2026-12-20"
 format: "article"
 mainfont: "Latin Modern Roman"
 mainfontoptions: "SmallCapsFont=Latin Modern Roman Caps"
@@ -20,11 +20,11 @@ header_title: "Pólya's conjecture on prolate spheroids"
 
 Michaël Perreault, ORCID 0009-0003-0017-7658, Independent researcher.
 
-**Abstract.** Pólya conjectured in 1954 that the Dirichlet eigenvalue counting function of every bounded Euclidean domain lies below the leading Weyl term. We prove this for every three-dimensional prolate spheroid, that is for every eccentricity $e\in[0,1)$. After scaling to unit-ball volume, the claim reads $N_D(\lambda)\le \frac{2}{9\pi}\lambda^{3/2}$ for all $\lambda\ge 0$. The case $e=0$ is the ball, settled by Filonov, Levitin, Polterovich and Sher. For $e>0$ we separate variables in prolate spheroidal coordinates. In the logarithmic radial variable $y=\ln\tanh(\mu/2)$ the radial equation takes the exact form $R''+Q_yR=0$ with no Langer shift, and for azimuthal number $m\ge 1$ the classical flow has no separatrix. A Langer-Airy comparison with certified constants bounds every radial row by its action plus $\frac14$ plus an explicit small error (Theorem A). A matching lower bound places every angular eigenvalue above its semiclassical value (Theorem B). Summed over the torus actions, these give a net inequality whose leading term is a positive multiple of $R^2$, which closes three high-frequency regimes. Faber-Krahn, a transfer from the ball, a needle stack of thin slabs and a compact grid of interval Sturm counts close the remaining finite region. The seven regimes are glued by a Lean 4 development that checks the case split and the monotonicity arguments, with the transcendental bounds entering as rational hypotheses certified by directed-rounding interval arithmetic.
+**Abstract.** Pólya conjectured in 1954 that the Dirichlet eigenvalue counting function of every bounded Euclidean domain lies below the leading Weyl term. We prove this for every three-dimensional prolate spheroid, that is for every eccentricity $e\in[0,1)$. After scaling to unit-ball volume, the claim reads $N_D(\lambda)\le \frac{2}{9\pi}\lambda^{3/2}$ for all $\lambda\ge 0$. The case $e=0$ is the ball, settled by Filonov, Levitin, Polterovich and Sher. For $e>0$ we separate variables in prolate spheroidal coordinates. In the logarithmic radial variable $y=\ln\tanh(\mu/2)$ the radial equation takes the exact form $R''+Q_yR=0$ with no Langer shift, and for azimuthal number $m\ge 1$ the classical flow has no separatrix. A Langer-Airy comparison with certified constants bounds every radial row by its action plus $\frac14$ plus an explicit small error (Theorem A). A matching lower bound places every angular eigenvalue above its semiclassical value (Theorem B). Summed over the torus actions, these give a net inequality whose leading term is a positive multiple of $R^2$, which closes three high-frequency regimes. Faber-Krahn, a transfer from the ball, a needle stack of thin slabs and a compact grid of interval Sturm counts close the remaining finite region. All seven C99 certifiers run in standalone zero-`libm` IEEE-754 directed-rounding interval arithmetic (`0` fused multiply-add instructions, zero `libm.so.6` linkage, byte-identical `-O0` and `-O2` transcripts), and a standalone Lean 4 development checked by `leanchecker` verifies the algebraic Schwarzian cores, discrete Abel bounds and seven-regime cover assembly. Version 2.0 corrects three statements of version 1.1 and upgrades all C99 certificates to standalone zero-libm arithmetic with expanded self-contained proofs; see the Version history.
 
 **Keywords.** Pólya's conjecture; Dirichlet Laplacian; eigenvalue counting function; prolate spheroid; prolate spheroidal wave functions; Langer-Airy approximation; interval arithmetic; Lean 4.
 
-*Version 1.1, 2026-12-11. Concept DOI: https://doi.org/10.5281/zenodo.25026359. This work is licensed under CC BY 4.0; the accompanying code is MIT-licensed.*
+*Version 2.0, 2026-12-20. Concept DOI: https://doi.org/10.5281/zenodo.25026359. This work is licensed under CC BY 4.0; the accompanying code is MIT-licensed.*
 
 # Introduction {#sec.intro}
 
@@ -78,9 +78,9 @@ Throughout we write $R=\sqrt\lambda$, so that the claim is $N_D\le\frac{2}{9\pi}
 2. *Endpoints* (Section 4). Faber-Krahn handles low energies, a transfer from the ball handles $\rho\ge0.98$ up to an explicit ceiling, and a stack of thin slabs handles needles $\rho\le\frac1{50}$ at moderate energy.
 3. *High-frequency regimes* (Section 5). Summing Theorems A and B over the torus actions gives a net inequality with leading term $\kappa R^2$, $\kappa>0$. This closes three regimes, called HF1, HF2 and HF3 below.
 4. *A compact grid* (Section 6). On $\rho\in[\frac1{50},\frac{49}{50}]$, below the HF1 threshold, inclusion monotonicity and certified Sturm counts close $273269$ boxes in the $(\rho,\lambda)$ plane.
-5. *Lean assembly* (Section 7). A Lean 4 development checks that the seven regimes cover the quarter plane and that the monotonicity steps are valid.
+5. *Lean assembly* (Section 7). A Lean 4 development verified by `lake build` and `leanchecker` checks the algebraic Schwarzian cores, discrete Abel summation bounds, inclusion monotonicity, and the exhaustive seven-regime cover over the quarter plane.
 
-**Contents.** Section 2 sets up separation of variables and the monotonicity lemma, and Sections 3 to 7 carry out the five parts above. Section 8 is the reproducibility record, Section 9 the prior work and Section 10 the code and data.
+Each stage feeds explicit numerical margins into the next, and an independent exact-rational cover check verifies that every boundary between neighbouring regimes overlaps with positive slack.
 
 # Separation of variables {#sec.sep}
 
@@ -99,9 +99,9 @@ For each $m$ the operator $L_m(c^2)$ has simple eigenvalues $\Lambda_{m,0}(c^2)<
 ## The logarithmic radial variable {#sec.lograd}
 
 Set $y=\ln\tanh(\mu/2)$, so that $dy=d\mu/\sinh\mu$ and $y\in(-\infty,y_{\max})$ with $y_{\max}=\ln\tanh(\mu_0/2)$. With $s=\sinh^2\mu$, equation (2.2) becomes exactly
-$$\frac{d^2R}{dy^2}+Q_y R=0,\qquad Q_y=c^2\big(s(s+1)-us-\nu^2\big),\qquad u=\frac{\Lambda}{c^2},\quad \nu=\frac mc. \tag{2.3}$$
+$$\frac{d^2R}{dy^2}+Q_y R=0,\qquad Q_y=c^2\big(s(s+1)-us-\hat\nu^2\big),\qquad u=\frac{\Lambda}{c^2},\quad \hat\nu=\frac mc. \tag{2.3}$$
 
-Clarification: in (2.3) $\nu=m/c$, but the oscillation error $\varepsilon_{\rm osc}=C_{\rm osc}/\nu$ of Lemma 3.4 is applied in the scaled variable of the Bessel model, where $\nu$ is the order $m$; the certified programs and Table 2 use $C_{\rm osc}/m$.
+Throughout this paper, $m\in\mathbb{Z}_{\ge0}$ denotes the integer azimuthal order and $\hat\nu=m/c$ denotes the dimensionless scaled azimuthal ratio appearing in (2.3). When we refer to the spherical Bessel comparison model of order $\nu>0$, we write $\nu$ explicitly; in every prolate spheroidal bound below, the oscillatory phase excess scales inversely with the integer order $m$, namely $\varepsilon_{\rm osc}=C_{\rm osc}/m$.
 As $y\to-\infty$ we have $s\to0$ and $Q_y\to-m^2$, so the regular solution behaves like $e^{my}=\tanh^m(\mu/2)$. The equation is already in Liouville normal form on a half line with a constant potential at the far end, so no Langer modification of the centrifugal term is needed. Moreover
 $$\int\sqrt{Q_y}\,dy=\int\sqrt{c^2\cosh^2\mu-\Lambda-\frac{m^2}{\sinh^2\mu}}\;d\mu,$$
 which is the classical radial action. For $m\ge1$ the function $Q_y$, viewed as a function of $q=\cosh^2\mu$, takes the value $Q(1)=-m^2<0$ at the axis. So the classically allowed region in $\mu$ is a single interval $(\mu_*,\infty)$ with one simple turning point, and the radial flow has no separatrix.
@@ -127,64 +127,91 @@ Write $\mathrm{Ai}$, $\mathrm{Bi}$ for the Airy functions and $M(z)^2=\mathrm{Ai
 
 **Lemma 3.1 (Liouville-Langer).** *Let $y_*$ be the simple turning point of $Q_y$ and define $z(y)$ by $\frac23 z^{3/2}=\int_{y_*}^y\sqrt{Q_y}\,dy'$ on the allowed side, and by the analogous integral of $\sqrt{-Q_y}$ on the forbidden side. Then $W(z)=\dot y^{-1/2}R$, $\dot y=dy/dz$, satisfies $W''+zW=\Delta(z)W$ with an explicit perturbation $\Delta$.* See [Olv74], Chapter 11.
 
-**Lemma 3.2 (the $\Delta$ formula).** *The perturbation is $\Delta=-\dot y^{1/2}\frac{d^2}{dz^2}\dot y^{-1/2}$, a Schwarzian-type expression in $Q_y$. For the radial potential (2.3) and for the angular potential of (2.1) it has a fixed sign on the allowed side: negative in the radial case and positive in the angular case.* The sign is proved by writing the numerator as a sum of squares in the variables $(s,u,\nu)$. These two polynomial identities are among the Lean theorems of Section 7 (radial and angular Schwarzian sums of squares).
+**Lemma 3.2 (the $\Delta$ formula and Schwarzian bounds).** *For $W(z)=\dot y^{-1/2}R(y)$ solving $W''+zW=\Delta(z)W$ with $\frac23 z^{3/2}=\Phi(y)=\int_{y_*}^y\sqrt{Q}\,dy'$, the Olver perturbation is*
+$$\Delta(z)=\dot y^{1/2}\frac{d^2}{dz^2}\big(\dot y^{-1/2}\big),$$
+*and satisfies the exact identity*
+$$-\Delta(z)\,z^{-1/2}\,\frac{dz}{dy}=t_1-t_2,\qquad t_1=\frac{5Q'^2-4QQ''}{16\,Q^{5/2}},\qquad t_2=\frac{5\sqrt Q}{36\,\Phi^2}. \tag{3.1}$$
+*Moreover:*
+*(i) For the angular equation $S_{ww}+FS=0$ in $w=\mathrm{artanh}\,\eta$, $4FF_{ww}-5F_w^2<0$ (hence $t_1^{\rm ang}>0$) everywhere on the allowed region $t=\eta^2\in[0,t_*)$.*
+*(ii) For the radial equation (2.3), changing from $y$ to $\tau=\frac12\ln(s/s_*)$ (with $w=e^{2\tau}-1$, $b=s_*/(s_*+p)\in[0,1]$, $d=s_*/(1+s_*)=gb\in[0,b]$) yields $Q_\tau=w(1+bw)/(1+dw)$ with $4Q_\tau Q_\tau''-5(Q_\tau')^2<0$ (hence $t_1^{(\tau)}>0$) everywhere on $w>0$, and*
+$$t_1^{(\tau)}-t_1^{(y)}=\frac{d(w+1)(4-3d+dw)}{4\sqrt w\,(1+bw)^{1/2}(1+dw)^{3/2}}\ge0,\qquad t_2\,dy=t_2\,d\tau,$$
+*so $[-\Delta_y]_+ z^{-1/2}\,dz=[t_1^{(y)}-t_2]_+\,dy\le[t_1^{(\tau)}-t_2]_+\,d\tau$ everywhere on the allowed region $y>y_*$.*
+
+*Proof.* Differentiating $z=(\frac32\Phi)^{2/3}$ with $\Phi'=\sqrt Q$ gives $z'=\sqrt{Q/z}$ and $\dot y=\sqrt{z/Q}$; expanding $\dot y^{1/2}\frac{d^2}{dz^2}(\dot y^{-1/2})$ by the chain rule $\frac{d}{dz}=\dot y\frac{d}{dy}$ yields (3.1) identically. The companion script `code/polya_3d_prolate_prop34_delta_identity_proof.py` verifies this expansion symbolically with zero residual.
+
+For (i), write $F=(1-t)X-m^2$ with $X=\Lambda-c^2t=ac^2>0$ and $t=\eta^2\in[0,t_*)$. Because $-m^2$ is constant in $w$, both $F_w=-2\eta(1-t)(X+c^2(1-t))$ and $F_{ww}$ are independent of $m$. If $F_{ww}\le0$, then $4FF_{ww}-5F_w^2<0$ immediately (the only point with $F_w=0$ is $\eta=0$, where $F_{ww}(0)=-2(\Lambda+c^2)<0$). If $F_{ww}>0$, then $F\le(1-t)X$ gives
+$$4FF_{ww}-5F_w^2\le 4(1-t)XF_{ww}-5F_w^2=-4c^4(1-t)^2\Big[a^2(2-t)+2a(1-t)(1-2t)+5t(1-t)^2\Big].$$
+For $t\in[0,\frac12]$ every term in the bracket is nonnegative and $a^2(2-t)>0$. For $t\in[\frac12,1)$, multiplying by $2-t>0$ completes the square identically:
+$$(2-t)\Big[a^2(2-t)+2a(1-t)(1-2t)+5t(1-t)^2\Big]=\big(a(2-t)+(1-t)(1-2t)\big)^2+(1-t)^2\big(9t(1-t)+(5t-1)\big)>0.$$
+This sum-of-squares positivity is verified formally in Lean (`angular_schwarzian_sos_pos`; the companion radial core $-((p^2-A)^2+4sA^2)<0$ for $p=s+1>1$, $A<p^2$ is `radial_schwarzian_sos_neg`).
+
+For (ii), setting $u=bw\ge0$ and $v=dw=gu\in[0,u]$ in $Q_\tau=w(1+bw)/(1+dw)$ and differentiating with $d/d\tau=2(1+w)d/dw$ gives
+$$t_1^{(\tau)}=\frac{(w+1)(Aw+B)}{4w^{5/2}(1+u)^{5/2}(1+v)^{3/2}},$$
+where $A=1+4v+4u^2+2uv+4u^2v+4uv(u-v)+u^2v^2>0$ (using $u\ge v\ge0$) and $B=5+12u+8v+12u^2+18uv+20u^2v+5u^2v^2>0$. Since $dy/d\tau=1/\kappa$ with $\kappa^2=1+s=(1+s_*)(1+dw)$, the action element $\sqrt{Q_\tau}\,d\tau=\sqrt{Q_y}\,dy$ is invariant, so $\Phi$ and $t_2\,d\text{var}$ are unchanged, while the difference $t_1^{(\tau)}-t_1^{(y)}$ simplifies identically to the displayed formula (verified by `code/polya_3d_prolate_tau_y_identity_proof.py`), whose numerator factor $4-3d+dw=(1+dw)+3(1-d)>0$ for $d\in[0,1]$. $\square$
 
 **Lemma 3.3 (Nicholson).** *The function $\pi\sqrt z\,M(-z)^2$ increases on $(0,\infty)$ to the limit $1$.* This follows from Nicholson's integral for $J_\nu^2+Y_\nu^2$ at $\nu=\frac13$ [Wat44, §13.74].
 
 **Proposition 3.4 (oscillatory phase bound).** *Write the solution of $W''+zW=\Delta W$ matching the regular solution in Prüfer form with Airy modulus $M(-z)$ and phase $\Theta(z)$, and let $\omega(z)$ be the Airy phase, $\mathrm{Ai}(-z)=M(-z)\sin\omega(z)$ up to normalization. Then*
 $$\Theta(z_{\max})\le\Theta(0)+\omega(z_{\max})-\omega(0)+\pi\,\varepsilon_{\rm osc},$$
-*where $\varepsilon_{\rm osc}=C_{\rm osc}/\nu$ in the radial case.*
+*where $\varepsilon_{\rm osc}=C_{\rm osc}/m$ in the prolate radial case (and $\varepsilon_{\rm osc}=C_{\rm osc}^{\rm Bes}/\nu$ for the Bessel model of order $\nu>0$).*
 
 *Proof.* Write $W=M(-z)\,\rho\,\sin\Theta$ against the Airy pair, so that the Prüfer equation reads
 $$(\Theta-\omega)'=-\pi\,\Delta(z)\,M(-z)^2\sin^2\Theta .$$
-Hence $\Theta(z_{\max})-\Theta(0)-(\omega(z_{\max})-\omega(0))\le\pi\int_0^{z_{\max}}[-\Delta]_+M^2\,dz$. By Lemma 3.3, $\pi\sqrt z\,M(-z)^2\le1$, so the excess is at most $\frac1\pi\int[-\Delta]_+z^{-1/2}\,dz$. Changing variables to $y$ and using the identity
-$$-\Delta\,z^{-1/2}\,\frac{dz}{dy}=t_1-t_2,\qquad t_1=\frac{5Q_y'^2-4Q_yQ_y''}{16\,Q_y^{5/2}},\quad t_2=\frac{5\sqrt{Q_y}}{36\,\Phi^2},\quad\Phi=\tfrac23z^{3/2},$$
-which is verified symbolically with residual $0$ by the Proposition 3.4 identity script listed in Section 10, the excess is at most $\frac1\pi\int[t_1-t_2]_+\,dy$. On a compact range $[0,K]$ in the scaled variable this integral is bounded in outward rounded interval quadrature by `code/polya_3d_prolate_osc_cert.c` over four boxes. Beyond $K$ we drop $t_2\ge0$ and bound $t_1$ directly. For the Bessel model $t_1=(5+w)(w+1)/(4w^{5/2})$ in $w=z/\nu^{2/3}$ scaled, and integration gives the first tail below. For the radial potential the difference between the $\tau$ form and the $y$ form of $t_1$ is
-$$t_1^{(\tau)}-t_1^{(y)}=\frac{d(w+1)(4-3d+dw)}{4\sqrt w\,(1+bw)^{1/2}(1+dw)^{3/2}}\ \ge0,$$
-checked in `code/polya_3d_prolate_tau_y_identity_proof.py`, so it suffices to bound the $\tau$ form. Its numerator coefficients satisfy the Bernstein bounds $A\le\frac43(1+u)^{5/2}(1+v)^{3/2}$ and $B\le\frac{21}4(1+u)^{5/2}(1+v)^{3/2}$ with $u=s/(1-s)$, proved in `code/polya_3d_prolate_osc_tail_proof.py`. Integrating gives
+Hence $\Theta(z_{\max})-\Theta(0)-(\omega(z_{\max})-\omega(0))\le\pi\int_0^{z_{\max}}[-\Delta]_+M(-z)^2\,dz$. By Lemma 3.3, $\pi\sqrt z\,M(-z)^2\le1$, so the excess is at most $\frac1\pi\int[-\Delta]_+z^{-1/2}\,dz$. Applying Lemma 3.2(ii), the prolate radial excess is bounded above by $\frac1\pi\int_0^{\infty}[t_1^{(\tau)}-t_2]_+\,d\tau$ multiplied by the scale prefactor $\sqrt{(1-b)/(1-gb)}/m\le 1/m$, where $b,g\in[0,1]$ contain no $m$. On the compact range $w\in[0,K-1]$ (equivalently $\tau\in[0,\frac12\ln K]$) this integral is bounded in standalone zero-`libm` outward-rounded interval quadrature by `code/polya_3d_prolate_osc_cert.c` over the four parameter spaces (Bessel, radial prolate, angular B2 and angular B1), using the closed-form near-turning-point cancellation identity verified by `code/verify_near_zero_identity.py` near $w=0$. Beyond $K$ we drop $t_2\ge0$ and bound $t_1$ directly. For the Bessel model ($b=d=0$), $t_1=(5+w)(w+1)/(4w^{5/2})$ and $d\tau=dw/(2(w+1))$, integrating in closed form to $(3K+2)/(12\pi(K-1)^{3/2})$. For the prolate radial potential, the numerator polynomials $A$ and $B$ of Lemma 3.2(ii) satisfy the exact Bernstein-certified bounds $A\le\frac43(1+u)^{5/2}(1+v)^{3/2}$ and $B\le\frac{21}4(1+u)^{5/2}(1+v)^{3/2}$ for all $u\ge0$ and $g\in[0,1]$ (proved via $u=\sigma/(1-\sigma)$ on $\sigma\in[0,1]$ in `code/polya_3d_prolate_osc_tail_proof.py`). Integrating gives
 $$\text{Bessel model: }\frac{3K+2}{12\pi(K-1)^{3/2}},\qquad\text{radial: }\frac{16(K-1)+21}{48\pi(K-1)^{3/2}}.$$
-The compact boxes contain no $m$, so the constants hold for all real $m>0$. For the radial case the inner part is $0.0536551$ and the tail part $0.0205946$. $\square$
+Because neither the compact boxes nor the tail constants depend on $m$, the bounds hold for every real $m>0$. For the radial case the inner part is $0.0536551$ and the tail part $0.0205946$, giving $C_{\rm osc}\le0.0742497384$. $\square$
 
 The certified oscillatory constants are listed in Table 1.
 
 | Problem | Constant | Inner part | Tail part |
 |:--|--:|--:|--:|
-| Bessel model | $0.0189044975$ | $0.00825$ | $0.01065$ |
-| Radial, $C_{\rm osc}$ | $0.0742497384$ | $0.05366$ | $0.02059$ |
+| Bessel model | $0.0189044975/\nu$ | $0.00825$ | $0.01065$ |
+| Radial, $C_{\rm osc}/m$ | $0.0742497384/m$ | $0.05366$ | $0.02059$ |
 | Angular B2, $t_*\le\frac13$ | $0.1222454263/I_\theta$ | | |
 | Angular B2, $t_*\le\frac18$ | $0.0573968832/I_\theta$ | | |
 | Angular B1, $t_*\ge\frac13$ | $0.4765144303/m$ | | |
 | Angular B1, $t_*\ge\frac18$ | $0.6164042313/m$ | | |
 
-: Certified oscillatory constants. Here $t_*$ is the angular turning point in $t=\eta^2$ and $I_\theta$ the angular action.
+: Certified oscillatory constants. Here $t_*$ is the angular turning point in $t=\eta^2$, $m$ is the azimuthal order, $\nu$ is the Bessel model order, and $I_\theta$ is the angular action.
 
-For even angular parity the matching at $\eta=0$ uses the Robin parameter $\beta=-1/(4\zeta_0)$, where $\zeta_0$ is the Langer variable at the origin.
+For even angular parity the matching at $\eta=0$ uses the Robin parameter $\beta=-1/(4\zeta_0)$, where $\zeta_0$ is the Langer variable at the origin, as detailed in the proof of Theorem B below.
 
 ## Forbidden-side windows {#sec.windows}
 
-On the forbidden side the Riccati variable $\alpha=-W'/W$ of the regular solution at $z=0$ must be bounded below. We do this in three versions.
+On the forbidden side the Riccati variable $\alpha=-W'/W$ of the regular solution at the turning point $z=0$ must be bounded from below. Let $\sigma=\dot z_*\tau\ge0$ be the rescaled forbidden-side distance from the turning point, where $q_1=\dot z_*^3$ is the potential slope at the turning point; then $\rho(\sigma)=-(R'/R)/\dot z_*$ satisfies the Riccati equation $\rho'=P(\sigma)-\rho^2$ with $P(\sigma)=|Q|/\dot z_*^2$ and $\rho(\infty)\ge0$. We establish lower comparison profiles $P(\sigma)\ge P_{\rm lb}(\sigma)$ in three versions.
 
-**Lemma 3.5a (Bessel window).** For the Bessel model the forbidden-side Riccati variable at the turning point is at least the value obtained by integrating the comparison Riccati equation across a window of fixed width.
+**Lemma 3.5a (Bessel window).** *For the Bessel model of order $\nu>0$, $P(\sigma)=P_{\rm univ}(\sigma;\varepsilon):=(e^{-\varepsilon\sigma}-e^{-2\varepsilon\sigma})/\varepsilon$ with $\varepsilon=2/\dot z_*\le(4/\nu^2)^{1/3}$, which decreases in $\varepsilon$.*
 
-**Lemma 3.5b (radial window).** For (2.3) the window is chosen adaptively: its width is governed by the rate $\varepsilon=2\kappa_*/\dot z_*\le(4/m^2)^{1/3}$, where $\kappa_*$ is the curvature of $Q_y$ at the turning point. A window of fixed width in $s$ does not work: at $s_*=10^{12}$ it gives a ratio of only $0.00143$.
+**Lemma 3.5b (radial window).** *For the prolate radial equation (2.3) at any real order $m\ge1$, let $\kappa_*=\cosh\mu_*=\sqrt{1+s_*}$ and $\varepsilon=2\kappa_*/\dot z_*$. Then $\varepsilon\le(4/m^2)^{1/3}$,*
+$$P(\sigma)\ge P_{\rm pro}(\sigma;\varepsilon):=\frac1\varepsilon\min\!\Big(g(e^{-\varepsilon\sigma}),\,g\big((1+\tfrac12\varepsilon\sigma)^{-2}\big)\Big),\qquad g(r)=r-r^2,$$
+*and $P_{\rm pro}$ decreases in $\varepsilon$. Moreover the turning-point curvature adds a Robin correction $q_2/(10q_1\dot z_*)\ge\varepsilon/10$. A window of fixed width in $s$ fails at large $s_*$: at $s_*=10^{12}$ it gives a ratio of only $0.00143$.*
 
-**Lemma 3.5c (angular window).** For (2.1), in the variable $t=\eta^2$, the forbidden factor is
-$$F=(t_*-\eta^2)\Big[\frac{m^2}{1-t_*}+c^2(1-\eta^2)\Big],$$
-and its lower bound is one of the Lean theorems (forbidden factor bound).
+**Lemma 3.5c (angular window).** *For the angular equation (2.1) in $w=\mathrm{artanh}\,\eta$ with turning point $s_0=\sqrt{t_*}\in(0,1)$, the potential is $F=(t_*-\eta^2)\big[\frac{m^2}{1-t_*}+c^2(1-\eta^2)\big]$, with slope $q_1=\dot z_*^3=2s_0\big[m^2+c^2(1-t_*)^2\big]\ge 2s_0m^2$. On the forbidden side $x=w-w_0\ge0$ ($\theta=\tanh x$, $\sigma=\dot z_*x$),*
+*(i) in regime B1, $P(\sigma)\ge P_{\rm univ}(\sigma;2/\dot z_*)$, with Robin curvature correction at least $0$ for $t_*\ge\frac13$ and at least $-(\sqrt2/16)(2/\dot z_*)$ for $t_*\ge\frac18$;*
+*(ii) in regime B2, setting $a=s_0\dot z_*$, $P(\sigma)\ge f_1f_2f_3$ where $f_1=a\theta/s_0$, $f_2=1+\frac{1+t_*}{2s_0}\theta\ge1+\theta/(2s_0)$ and $f_3=(1-\theta^2)/(1+s_0\theta)^4$, with curvature correction at least $-1/(10a)$ and bootstrap lower bound $a\ge R_0(t_*)I_\theta^{2/3}$, $R_0(t)=\big[(\pi/\sqrt2)(1-t)/E(t)\big]^{2/3}$.*
 
-*Proof of Lemma 3.5.* The margins in this lemma can be as small as about $10^{-16}$; every such inequality is certified with outward (directed) rounding, so a rounding error cannot reverse it. All statements hold for every real order $m\ge1$, in particular for every integer order of the 3D problem, and the order $m=1$ is checked explicitly. The program `code/polya_3d_prolate_lemma35_windows_cert.c` certifies, in upward rounded C99, the finitely many numerical inequalities used below (Sections A to F of its output, pinned in `results/polya_3d_prolate_lemma35_windows_cert.json`).
+*Proof of Lemma 3.5.* All statements hold for every real order $m\ge1$, in particular every integer order of the 3D problem, with $m=1$ verified explicitly. The scalar inequalities below are certified in standalone zero-`libm` upward-rounded C99 by the Lemma 3.5 certificate (Sections A to F; source and JSON listed in Section 11), and all algebraic identities are verified symbolically by the radial and angular window proof scripts in `code/`.
 
-*Rate.* Normalise the radial potential as $Q=c^2(s-S)(s+p)$ with $p-S=1-u$, $Sp=n_2$, $n_2=m^2/c^2$ and $u=\Lambda/c^2$. By min-max, $\Lambda\ge m(m+1)$, so $u\ge n_2$. Then
-$$\frac{\varepsilon^3m^2}4=\frac{n_2(1+S)}{S^2+n_2},\qquad 1-\frac{n_2(1+S)}{S^2+n_2}=\frac{S(S-n_2)}{S^2+n_2},$$
-and $S\ge n_2$ because $S$ is the positive root of $q(s)=Q/c^2=s^2+(1-u)s-n_2$ and $q(n_2)=n_2(n_2-u)\le0$. Hence $\varepsilon\le(4/m^2)^{1/3}$. The certificate evaluates the ratio on $30$ grid points without cancellation; its maximum is $0.999999999999998<1$.
+*Rate bound (3.5b).* Factor the radial potential (2.3) as $Q_y=c^2(s-s_*)(s+p)$ with $p-s_*=1-u$, $s_*p=\hat\nu^2$, $\hat\nu=m/c$ and $u=\Lambda/c^2$. By min-max from the $c=0$ Legendre spectrum, $\Lambda\ge m(m+1)\ge m^2$, so $u\ge\hat\nu^2$. The turning-point equation $s_*(s_*+1)=us_*+\hat\nu^2$ rearranges to $(s_*-\hat\nu^2)(s_*+1)=(u-\hat\nu^2)s_*\ge0$, whence $s_*\ge\hat\nu^2$ (formalized in Lean as `radial_turning_point_ge_nu2`). Since $q_1=2c^2s_*(s_*+p)\kappa_*=2c^2(s_*^2+\hat\nu^2)\kappa_*$,
+$$\frac{\varepsilon^3m^2}4=\frac{\hat\nu^2(1+s_*)}{s_*^2+\hat\nu^2},\qquad 1-\frac{\varepsilon^3m^2}4=\frac{s_*(s_*-\hat\nu^2)}{s_*^2+\hat\nu^2}\ge0$$
+(Lean `radial_turning_point_q1_lb` and `radial_turning_point_q1_from_eq`). Hence $\varepsilon\le(4/m^2)^{1/3}$ uniformly in $c>0$ and $e\in(0,1)$. Section A of the certificate evaluates the ratio on $30$ grid points without cancellation (maximum $0.999999999999998<1$).
 
-*Radial window (3.5a, 3.5b).* For the Bessel model the comparison profile is $P=(e^{-x}-e^{-2x})/\varepsilon$. For the prolate radial potential the factor $D$ of the forbidden side satisfies $1+u\le D\le e^u$, so $P\ge g(D^{-2})/\varepsilon$ with $g(r)=r-r^2$. Since $g$ is concave, $P\ge\inf\big(g(e^{-x}),g((1+x/2)^{-2})\big)/\varepsilon$. The remaining factor $F_2=(y+1)/(2y^4)$ is decreasing, and the curvature of the window boundary gives the Robin term $q_2/(10q_1\dot z)\ge\varepsilon/10$. The window width scales with $\varepsilon$; a window of fixed width fails, with ratio $0.00143$ at $s_*=10^{12}$. The certificate checks the slack identity for $D$ on $75$ points (gap $1.0\times10^{-10}$) and the sign of the numerator of $F_1$ (maximum $-1.50\times10^{-6}<0$). The proofs are in `code/polya_3d_prolate_radial_window_proof.py`.
+*Radial window (3.5a, 3.5b).* On the forbidden side $y=y_*-\tau$ ($\tau\ge0$), putting $D=\cosh\tau+\kappa_*\sinh\tau$ gives $s/s_*=D^{-2}\cdot\frac{1+s_*}{1+s_*D^{-2}}$ and, by the Lean factor inequality $(s_*x+p)(s_*+1)\ge x(s_*+p)(s_*x+1)$ for $x=s/s_*\in[0,1]$ (`radial_forbidden_factor_ge`, with nonnegative slack $(1-x)(s_*^2x+ps_*(1+x)+p)$), we obtain $P(\sigma)\ge g(D^{-2})/\varepsilon$ where $g(r)=r-r^2$. Expanding $D=\sum_{n\ge0}c_n\tau^n/n!$ with $c_n=1$ ($n$ even) and $c_n=\kappa_*$ ($n$ odd) and comparing termwise against $e^{\kappa_*\tau}=\sum_{n\ge0}\kappa_*^n\tau^n/n!$ for $\kappa_*\ge1$ yields $1+\kappa_*\tau\le D\le e^{\kappa_*\tau}$. With $x=\varepsilon\sigma=2\kappa_*\tau$, $D^{-2}\in[e^{-x},(1+x/2)^{-2}]$. Since $g''(r)=-2<0$, $g$ attains its minimum on this interval at an endpoint, giving $P(\sigma)\ge P_{\rm pro}(\sigma;\varepsilon)$. Writing $P_{\rm pro}(\sigma;\varepsilon)=\sigma\min(F_1(x),F_2(x))$ with $F_1(x)=(e^{-x}-e^{-2x})/x$ and $F_2(x)=g((1+x/2)^{-2})/x=(y+1)/(2y^4)$ ($y=1+x/2$), $F_2$ is manifestly decreasing and $x^2F_1'(x)=e^{-2x}[(2x+1)-(x+1)e^x]<0$ (since $(x+1)e^x\ge(x+1)(1+x)=1+2x+x^2>1+2x$). Thus $P_{\rm pro}$ decreases in $\varepsilon$. Finally, at the turning point the curvature ratio $q_2/q_1=\big[s_*(s_*+p)+2(p+3s_*)(s_*+1)\big]/\big[\kappa_*(s_*+p)\big]$ satisfies
+$$\frac{q_2}{q_1}-2\kappa_*=\frac{5s_*^2+s_*p+4s_*}{\kappa_*(s_*+p)}\ge0,$$
+so the Langer curvature shift $-z''/(2z'^2)=q_2/(10q_1\dot z_*)$ is at least $2\kappa_*/(10\dot z_*)=\varepsilon/10$. Section B of the certificate verifies the slack identity on $75$ points (gap $1.0\times10^{-10}$) and the sign of the $F_1'$ numerator (maximum $-1.50\times10^{-6}<0$).
 
-*Angular window (3.5c).* In $w=\mathrm{artanh}\eta$ the forbidden factor is $F$ above. For B1, $P\ge P_{\rm univ}(\sigma;2/\dot z)$ with $U_2=(e^{-2x}-e^{-4x})/2$; for B2, $P\ge f_1f_2f_3$. The curvature correction is at least $-1/(10a)$ for B2, at least $0$ for B1 with $t\ge\frac13$, and at least $-(\sqrt2/16)\varepsilon$ for B1 with $t\ge\frac18$. Moreover $\dot z^3\ge2s_0m^2$, so $\dot z^3\ge(2/\sqrt3)m^2$ for $t\ge\frac13$. The proofs are in `code/polya_3d_prolate_angular_window_proof.py`.
+*Angular window (3.5c).* In $w=\mathrm{artanh}\,\eta$, $(1-\eta^2)\frac{d}{d\eta}=\frac{d}{dw}$, so (2.1) becomes $S_{ww}+FS=0$ with $F=(t_*-\eta^2)\big[\frac{m^2}{1-t_*}+c^2(1-\eta^2)\big]$. At $w_0=\mathrm{artanh}\,s_0$ ($s_0=\sqrt{t_*}$), direct differentiation gives $F_w(w_0)=-q_1$ with $q_1=\dot z_*^3=2s_0[m^2+c^2(1-t_*)^2]$ and
+$$F_{ww}(w_0)=2m^2(3t_*-1)+2c^2(1-t_*)^2(7t_*-1).$$
+For $x=w-w_0\ge0$, $\theta=\tanh x$, $\eta=(s_0+\theta)/D$ with $D=1+s_0\theta$, setting $\mu=m^2/[m^2+c^2(1-t_*)^2]\in[0,1]$ and $R=(1-\theta^2)/D^2\in(0,1]$ gives the exact identity
+$$\frac{|F(w_0+x)|}{q_1}=\frac{\theta}{D^2}\Big(1+\frac{1+t_*}{2s_0}\theta\Big)\big[\mu+(1-\mu)R\big]\ge G_0(\theta;s_0):=\frac{\theta(1-\theta^2)}{D^4}\Big(1+\frac{1+t_*}{2s_0}\theta\Big),$$
+since $1-R=(D^2-1+\theta^2)/D^2\ge0$ makes $\mu=0$ worst.
+For B1, rewriting $1+\frac{1+t_*}{2s_0}\theta=1+\frac{\theta}{2s_0}+\frac{s_0\theta}{2}$ shows its $s_0$-derivative is $\theta(s_0^2-1)/(2s_0^2)\le0$ on $(0,1]$, while $D=1+s_0\theta$ increases in $s_0$; hence $G_0(\theta;s_0)\ge G_0(\theta;1)=\theta(1-\theta)/(1+\theta)^2=(e^{-2x}-e^{-4x})/2$. Multiplying by $\dot z_*$ yields $P(\sigma)\ge P_{\rm univ}(\sigma;2/\dot z_*)$.
+For B2, putting $a=s_0\dot z_*$ yields $\dot z_*G_0=f_1f_2f_3$ identically, with $f_1=a\theta/s_0=\sigma\tanh(y)/y$ ($y=s_0\sigma/a$, decreasing in $s_0$ and increasing in $a$), $f_2\ge1+\tanh(s_0\sigma/a)/(2s_0)$ (decreasing in $s_0$ and $a$), and $f_3=(1-\theta^2)/(1+s_0\theta)^4$ (decreasing in $\theta$ and $s_0$).
+For the curvature correction, $\mathrm{corr}=F_{ww}(w_0)/(10q_1\dot z_*)=[\mu(3t_*-1)+(1-\mu)(7t_*-1)]/(10a)$. Since $3t_*-1\ge-1$ and $7t_*-1\ge-1$, $\mathrm{corr}\ge-1/(10a)$ for all $t_*\in(0,1)$ (B2). For $t_*\ge\frac13$ both coefficients are nonnegative, so $\mathrm{corr}\ge0$. For $t_*\ge\frac18$, $3t_*-1\ge-\frac58$ and $7t_*-1\ge-\frac18$, while $s_0\ge\frac1{2\sqrt2}$, giving $\mathrm{corr}\ge-\frac58/(10\frac1{2\sqrt2}\dot z_*)=-\frac{\sqrt2}{16}(2/\dot z_*)$. Finally, $q_1\ge2s_0m^2$ gives $\dot z_*^3\ge(2/\sqrt3)m^2$ for $t_*\ge\frac13$ and $\dot z_*^3\ge(2/7)m^2$ for $t_*\ge\frac18$.
 
-*Bootstrap.* With $R_0(t)=[(\pi/\sqrt2)(1-t)/E(t)]^{2/3}$ one has $a\ge R_0(t)\,I_\theta^{2/3}$. The certificate bounds $E$ by an upper Riemann sum with $N=4096$, giving $E(\frac18)\le0.798407$ and $E(\frac13)\le0.823233$, hence $R_0(\frac18)\ge1.809724$ and $R_0(\frac13)\ge1.479156$; $R_0$ decreases in $t$. With the floors of Lemma 3.7 this gives $a\ge1.928354$ for $t\le\frac18$ and $a\ge1.517570$ for $t\le\frac13$.
+*Bootstrap.* Comparing the angular action $I_\theta=\frac2\pi\int_0^{w_0}\sqrt{F(w)}\,dw$ against the turning-point slope gives $I_\theta\le\frac{\sqrt2}{\pi(1-t_*)}a^{3/2}E(t_*)$, where $E(t)=\int_0^1\sqrt{(1-u^2)/(1-tu^2)}\,du$, and therefore $a\ge R_0(t_*)\,I_\theta^{2/3}$ with $R_0(t)=[(\pi/\sqrt2)(1-t)/E(t)]^{2/3}$ decreasing in $t$. Section D of the certificate bounds $E$ by an upper left Riemann sum ($N=4096$, integrand decreasing in $u$), giving $E(\frac18)\le0.798407$ and $E(\frac13)\le0.823233$, hence $R_0(\frac18)\ge1.809724$ and $R_0(\frac13)\ge1.479156$. Combined with the non-circular floors of Lemma 3.7, this yields $a\ge1.928354$ for $t_*\le\frac18$ and $a\ge1.517570$ for $t_*\le\frac13$.
 
-*The order $m=1$.* Section F of the certificate repeats the rate check at $m=1$ on $36$ points, with $\varepsilon\le4^{1/3}=1.587401$, $\dot z\ge1.049115$ and $2/\dot z\le1.906369$. $\square$
+*The order $m=1$.* Section F of the certificate checks the radial rate bound at $m=1$ on $36$ points with $u\ge2\hat\nu^2$, confirming $\varepsilon\le4^{1/3}=1.587401$, $\dot z_*\ge1.049115$ and $2/\dot z_*\le1.906369<2$. $\square$
 
 **Lemma 3.6 (discrete Riccati).** *Integrating the Riccati inequality step by step across the window with directed rounding gives a certified lower bound $\rho_{\rm lb}(\varepsilon)$ for $\alpha$, and the curvature of the window boundary adds a Robin term at least $\varepsilon/10$.* Hence for an $\varepsilon$ bin $[\varepsilon_{\rm lo},\varepsilon_{\rm hi}]$,
 $$\alpha\ \ge\ \alpha_{\rm lb}:=\rho_{\rm lb}(\varepsilon_{\rm hi})+\varepsilon_{\rm lo}/10 .$$
@@ -193,9 +220,9 @@ $$\alpha\ \ge\ \alpha_{\rm lb}:=\rho_{\rm lb}(\varepsilon_{\rm hi})+\varepsilon_
 $$\frac{r_{i+1}-r_i}h\le\inf_{\rm slab}P(\cdot;\varepsilon_{\rm hi})-\max(r_i,r_{i+1})^2 .$$
 Then $w=\rho-r$ satisfies $w'\ge-(\rho+r)w$ with $w\ge0$ at the start, so $\rho\ge r$ throughout by Gronwall. Since $P$ decreases in $\varepsilon$, the bound at $\varepsilon_{\rm hi}$ is valid on the whole bin, and the Robin term of Lemma 3.5 adds $\varepsilon_{\rm lo}/10$. Finally $\mathrm{lead}=\arctan(b/a)/\pi$ with $d(b/a)/d\alpha=-W/a^2$ and Wronskian $W=1/\pi>0$, so $\mathrm{lead}$ decreases in $\alpha$ and its value at $\alpha_{\rm lb}$ is an upper bound.
 
-All of this is evaluated in `code/polya_3d_prolate_lemma36_riccati_cert.c` with upward rounding, using only $+,-,\times,/,\sqrt{\ }$: $\exp$ by argument scaling and a $30$ term Taylor series, $\arctan$ by a $220$ term series, and $\Gamma(\frac13)\in[2.678938534707163,2.678938534707971]$ by Stirling's series, which gives $\alpha_{\rm Airy}\in[0.729011132947104,0.729011132947546]$. The Bessel profile uses $31$ bins (minimum $\alpha_{\rm lb}$ $0.29365$, maximum lead $0.0767155$), the prolate profile $210$ bins (minimum $0.3116685$, maximum lead $0.0724235$), and every tail bin has lead at most $-0.0085303$. No bin is uncovered and no step size had to be reduced.
+All of this is evaluated in `code/polya_3d_prolate_lemma36_riccati_cert.c` in standalone zero-`libm` upward rounding via `code/iv_zerolibm.h`, using only hardware $+,-,\times,/,\sqrt{\ }$: $\exp$ by argument scaling and a $30$-term Taylor series, $\arctan$ by a $220$-term series, and $\Gamma(\frac13)\in[2.678938534707163,2.678938534707970]$ by Stirling's series, which gives $\alpha_{\rm Airy}\in[0.729011132947105,0.729011132947546]$. The Bessel profile uses $31$ bins (minimum $\alpha_{\rm lb}$ $0.29365$, maximum lead $0.0767155$), the prolate profile $210$ bins (minimum $0.3116685$, maximum lead $0.0724235$), and every tail bin has lead at most $-0.0085303$. No bin is uncovered and no step size had to be reduced.
 
-For the small orders the certificate evaluates every quantity at $m=1,\dots,9$ explicitly, with $\varepsilon_{\rm hi}(m)=(4/m^2)^{1/3}$ in the radial case and $\varepsilon_{\rm hi}=2/\dot z$, $t_{\rm cut}=\frac13$ in the angular case B1. Table 2 lists the values; here $\varepsilon_a^\#=\varepsilon_a+\frac1{4m}$. $\square$
+For the small orders the certificate evaluates every quantity at $m=1,\dots,9$ explicitly, with $\varepsilon_{\rm hi}(m)=(4/m^2)^{1/3}$ in the radial case and $\varepsilon_{\rm hi}=2/\dot z_*$, $t_{\rm cut}=\frac13$ in the angular case B1. Table 2 lists the values; here $\varepsilon_a^\#=\varepsilon_a+\frac1{4m}$. $\square$
 
 | $m$ | $\varepsilon_r(m)$ | $\varepsilon_a(m)$ | $\varepsilon_a^\#(m)$ |
 |--:|--:|--:|--:|
@@ -209,7 +236,9 @@ For the small orders the certificate evaluates every quantity at $m=1,\dots,9$ e
 | $8$ | $0.022406$ | | |
 | $9$ | $0.020331$ | | |
 
-: Small order allowances certified by the Lemma 3.6 certificate. For $m=1$ the angular allowance comes from B1 ($b_1=1.205017$, with $2/\dot z\le1.906369$); the B2 value $b_2=0.273357$ uses $I_\theta\ge1.226643$ and $a\ge1.527482$. The Bessel model value at $m=1$ is $0.090739$.
+: Small order allowances certified by the Lemma 3.6 certificate. For $m=1$ the angular allowance comes from B1 ($b_1=1.205017$, with $2/\dot z_*\le1.906369$); the B2 value $b_2=0.273357$ uses $I_\theta\ge1.226643$ and $a\ge1.527482$. The Bessel model value at $m=1$ is $0.090739$.
+
+These small-order allowances feed directly into the small-$m$ error sum $\mathrm{err}_{\rm sm}$ of Section 5.2, while for $m\ge10$ the uniform bounds $\varepsilon_r(10)$ and $\varepsilon_a^\#(10)$ govern the high-frequency regimes.
 
 ## Theorem A: radial rows {#sec.thmA}
 
@@ -224,7 +253,7 @@ with the principal branch. The denominator is positive for $\alpha\ge0$. The fun
 
 *Fix $m\ge1$ and $c>0$, and let $\Lambda$ be such that the turning point satisfies $y_*<y_{\max}$. Let $z_{\max}=z(y_{\max})$. Then the regular solution of (2.3) has*
 $$n_{\rm rad}\le\Big\lfloor\frac1\pi\cdot\frac23z_{\max}^{3/2}+\frac14+\mathrm{lead}+\varepsilon_{\rm osc}\Big\rfloor$$
-*zeros in $(-\infty,y_{\max}]$, where $\frac23z_{\max}^{3/2}=\int_{y_*}^{y_{\max}}\sqrt{Q_y}\,dy$, $\mathrm{lead}=\max(0,\mathrm{lead}(\alpha_{\rm lb}))$ over the $\varepsilon$ bin of the turning point, and $\varepsilon_{\rm osc}=C_{\rm osc}/\nu$. If $y_*\ge y_{\max}$ then $n_{\rm rad}=0$.*
+*zeros in $(-\infty,y_{\max}]$, where $\frac23z_{\max}^{3/2}=\int_{y_*}^{y_{\max}}\sqrt{Q_y}\,dy$, $\mathrm{lead}=\max(0,\mathrm{lead}(\alpha_{\rm lb}))$ over the $\varepsilon$ bin of the turning point, and $\varepsilon_{\rm osc}=C_{\rm osc}/m$. If $y_*\ge y_{\max}$ then $n_{\rm rad}=0$.*
 
 
 ```{=latex}
@@ -241,19 +270,19 @@ label: PROVED
 \begin{proof}
 ```
 
-At the turning point the regular solution has Riccati variable at least $\alpha_{\rm lb}$ by Lemma 3.6. A pure $\mathrm{Ai}$ solution has initial phase $\Theta(0)=\arctan(1/\sqrt3)=\pi/6$. Mixing in $\mathrm{Bi}$ with the ratio fixed by $\alpha$ moves the phase by at most $\pi\cdot\mathrm{lead}$, so $\Theta(0)\le\pi/6+\pi\,\mathrm{lead}$. Proposition 3.4 propagates this to $z_{\max}$. The Airy phase satisfies $\omega(z)-\omega(0)\le\frac23z^{3/2}+\frac\pi4-\frac\pi6$ by Lemma 3.3. Since $\Theta'=1/(\pi M^2)>0$, each multiple of $\pi$ is crossed exactly once, and each crossing is a zero of $R$.
+At the turning point the regular solution has Riccati variable at least $\alpha_{\rm lb}$ by Lemma 3.6. A pure $\mathrm{Ai}$ solution has initial phase $\Theta(0)=\arctan(1/\sqrt3)=\pi/6$. Mixing in $\mathrm{Bi}$ with the ratio fixed by $\alpha$ moves the phase by at most $\pi\cdot\mathrm{lead}$, so $\Theta(0)\le\pi/6+\pi\,\mathrm{lead}$. Proposition 3.4 propagates this to $z_{\max}$ with error at most $\pi C_{\rm osc}/m$. The Airy phase satisfies $\omega(z)-\omega(0)\le\frac23z^{3/2}+\frac\pi4-\frac\pi6$ by Lemma 3.3. Since $\Theta'=1/(\pi M^2)>0$, each multiple of $\pi$ is crossed exactly once, and each crossing is a zero of $R$.
 
 ```{=latex}
 \end{proof}
 ```
 
-**Certification of the lead term.** On $\varepsilon\in[0,8]$ we use $210$ bins evaluated in interval arithmetic. The minimum of $\alpha_{\rm lb}$ over the bins is $0.3116685$. The maximum of $\mathrm{lead}$ is $0.0724235<0.08$, and every bin has $\mathrm{lead}<\frac1{10}$. For $\varepsilon\ge8$ we have $\alpha\ge0.80>0.729011$ and $\mathrm{lead}\le-0.0085303$, which is clamped to $0$. In the regime bounds we use the maximum of $\mathrm{lead}$ over all bins whose lower end lies below the admissible bound on $\varepsilon$, clamped at $0$, plus $C_{\rm osc}/\nu$. We write $\varepsilon_r(m)$ for this total radial error.
+**Certification of the lead term.** On $\varepsilon\in[0,8]$ we use $210$ bins evaluated in standalone zero-`libm` interval arithmetic. The minimum of $\alpha_{\rm lb}$ over the bins is $0.3116685$. The maximum of $\mathrm{lead}$ is $0.0724235<0.08$, and every bin has $\mathrm{lead}<\frac1{10}$. For $\varepsilon\ge8$ we have $\alpha\ge0.80>0.729011$ and $\mathrm{lead}\le-0.0085303$, which is clamped to $0$. In the regime bounds we use the maximum of $\mathrm{lead}$ over all bins whose lower end lies below $(4/m^2)^{1/3}$, clamped at $0$, plus $C_{\rm osc}/m$. We write $\varepsilon_r(m)$ for this total radial error.
 
 ## Theorem B: angular eigenvalues {#sec.thmB}
 
 For $\Lambda>m^2$ let $I_{\rm cl}(\Lambda;m^2)$ be the classical angular action,
 $$I_{\rm cl}(\Lambda;m^2)=\frac1\pi\int\frac{\sqrt{(\Lambda-c^2\eta^2)(1-\eta^2)-m^2}}{1-\eta^2}\,d\eta,$$
-taken over the allowed interval.
+taken over the allowed interval $(-\eta_*,\eta_*)$, where $\eta_*=\sqrt{t_*}\in(0,1)$ is the positive turning point of $F(\eta)=(1-\eta^2)(\Lambda-c^2\eta^2)-m^2$. In $w=\mathrm{artanh}\,\eta$, $I_{\rm cl}=\frac2\pi\int_0^{w_0}\sqrt{F(w)}\,dw=:I_\theta$.
 
 ```{=latex}
 \renewcommand{\thetheorem}{B}
@@ -262,7 +291,7 @@ taken over the allowed interval.
 
 *For every $m\ge1$, $l\ge0$ and $c>0$,*
 $$I_{\rm cl}\big(\Lambda_{m,l}(c^2);m^2\big)\ \ge\ l+\frac12-\varepsilon_a(m),$$
-*with the explicit allowance $\varepsilon_a(m)$ described below.*
+*with the explicit allowance $\varepsilon_a(m)$ certified below (Table 2 for $m=1,2,3$, and $\varepsilon_a(m)\le\max(b_1(m),b_2(m),0.0463)$ for $m\ge4$).*
 
 
 ```{=latex}
@@ -279,30 +308,58 @@ label: PROVED
 \begin{proof}
 ```
 
-The proof is the angular analogue of Theorem A, with the reversed sign of $\Delta$ (Lemma 3.2), the window of Lemma 3.5c and the parity matching at $\eta=0$. It splits by the location of the turning point $t_*$:
+By symmetry of $F(w)$ under $w\mapsto-w$, the $l$-th eigenfunction $S_{m,l}$ is even if $l=2k$ ($k\ge0$) and odd if $l=2k+1$ ($k\ge0$), with exactly $k$ interior zeros in $(0,w_0)$ in both cases. We treat $l=0$ ($k=0$ even) separately by an explicit Riccati trial function and all excited states $l\ge1$ by Langer-Airy comparison on the half-line $[0,w_0]$.
 
-* *B1* ($t_*$ near $1$, polar caps): the constants of Table 1 scale like $1/m$. The certificate uses $20$ intervals for $t_*\ge\frac13$, with $\alpha=\rho_{\rm lb}$, and $17$ intervals for $t_*\ge\frac18$, $m\ge4$, $\varepsilon\le1.40$, with $\alpha=\rho_{\rm lb}-(\sqrt2/16)\varepsilon_{\rm hi}$.
-* *B2* ($t_*$ small, equatorial band): the constants scale like $1/I_\theta$, certified on $11$ and $9$ intervals respectively. Here $I_\theta\ge\frac2\pi\cdot2.262\cdot J(t_{\max},1)$ (Lemma 3.7 below), which gives $I_\theta\ge1.039208$ for $t_*\le\frac13$ and $I_\theta\ge1.099921$ for $t_*\le\frac18$. The B2 certificate uses the smaller floors $1.032031$ and $1.095194$.
+*Step 1: parity matching and phase inversion for $l\ge1$.* Apply Lemma 3.1 to $S_{ww}+FS=0$ on $[0,w_0]$ with Langer variable $\zeta(w)$ defined by $\frac23\zeta^{3/2}=\int_w^{w_0}\sqrt{F}\,dw'$ ($\zeta(w_0)=0$, $\zeta_0:=\zeta(0)=(\frac{3\pi}{4}I_\theta)^{2/3}$), and $W(\zeta)=\dot w^{-1/2}S$, $\dot w=-dw/d\zeta>0$. At the turning point $\zeta=0$, Lemma 3.6 bounds the forbidden-side Riccati ratio $\alpha=-W'(0)/W(0)\ge\alpha_{\rm lb}$, giving $\Theta(0)\le\frac\pi6+\pi\,\mathrm{lead}(\alpha_{\rm lb})$. By Proposition 3.4 and Lemma 3.2(i), the Prüfer phase at the origin obeys
+$$\Theta(\zeta_0)\le\frac\pi2\,I_\theta+\frac\pi4+\pi\big(\mathrm{lead}(\alpha_{\rm lb})+\varepsilon_{\rm osc}^{\rm half}\big),$$
+where $\varepsilon_{\rm osc}^{\rm half}$ bounds $\frac1\pi\int_0^{w_0}[t_1^{\rm ang}-t_2^{\rm ang}]_+\,dw$ from Table 1.
+For an **odd** state ($l=2k+1$), $S(0)=0$ forces $W(\zeta_0)=0$, so $\Theta(\zeta_0)=(k+1)\pi$, which rearranges immediately to
+$$I_\theta\ge 2k+\frac32-2\big(\mathrm{lead}(\alpha_{\rm lb})+\varepsilon_{\rm osc}^{\rm half}\big)=l+\frac12-2\big(\mathrm{lead}(\alpha_{\rm lb})+\varepsilon_{\rm osc}^{\rm half}\big).$$
+For an **even** state ($l=2k$, $k\ge1$), $S'(0)=0$ transforms via $W=\dot w^{-1/2}S$ and $F_w(0)=0$ into the exact Robin condition
+$$\frac{W'(\zeta_0)}{W(\zeta_0)}=-\frac12\frac{\ddot w(\zeta_0)}{\dot w(\zeta_0)}=-\frac1{4\zeta_0}=:\beta<0.$$
+At the Airy phase value $\omega(\zeta_0)$, this negative Robin slope shifts the boundary angle above the Neumann value $(k+\frac12)\pi$, so $\Theta(\zeta_0)\ge(k+\frac12)\pi$, rearranging to
+$$I_\theta\ge 2k+\frac12-2\big(\mathrm{lead}(\alpha_{\rm lb})+\varepsilon_{\rm osc}^{\rm half}\big)=l+\frac12-2\big(\mathrm{lead}(\alpha_{\rm lb})+\varepsilon_{\rm osc}^{\rm half}\big).$$
+Thus in both parities, for every $l\ge1$, $\varepsilon_a(m)\le 2(\mathrm{lead}(\alpha_{\rm lb})+\varepsilon_{\rm osc}^{\rm half})$.
 
-The transition uses the thresholds $R_0(t)=\big[\pi(1-t)/(\sqrt2E(t))\big]^{2/3}$, with $R_0(\frac18)\ge1.8097$ and $R_0(\frac13)\ge1.4791$, where $E$ is the complete elliptic integral of the second kind. The constant $\Gamma(\frac13)$, needed for $\mathrm{Ai}(0)$ and $\mathrm{Ai}'(0)$, is enclosed by Stirling's series with $N=30$ shifts and $K=10$ terms.
+*Step 2: B1 and B2 regime split ($l\ge1$).* We split by the turning point $t_*=\eta_*^2\in(0,1)$ at $t_{\rm cut}=\frac13$ (for $m\ge1$) and also at $t_{\rm cut}=\frac18$ (for $m\ge4$, where sharper bounds tighten HF1 to HF3):
 
-**The bottom angular state.** For $l=0$ a direct trial function is sharper. In $\eta=\sin\phi$, the Riccati function
-$$w=\alpha\tan\phi+\beta\sin\phi\cos\phi,\qquad\alpha=m+\tfrac12,\quad\beta=\sqrt{(m+\tfrac32)^2+c^2}-(m+\tfrac32),$$
-satisfies $V+w'-w^2=\alpha^2+\beta+\beta^2\sin^4\phi$ for the transformed potential $V$. Hence $\Lambda_{m,0}\ge m(m+1)+\beta$. The resulting lower bound on $I_{\rm cl}$ has minimum $0.45373$, attained at $m=4$, and the elliptic factor satisfies $K\le1.0939682$. So the allowance for $l=0$ is at most $0.0463$ for $m\ge4$, and we use $0.50$ for $m\le3$. The Riccati identity is verified symbolically by `code/polya_3d_prolate_bottom_state_identity_proof.py`.
+* *Regime B1 ($t_*\ge t_{\rm cut}$, polar caps):* Lemma 3.5c(i) gives $P(\sigma)\ge P_{\rm univ}(\sigma;2/\dot z_*)$ with $\dot z_*^3\ge(2/\sqrt3)m^2$ for $t_*\ge\frac13$ (hence $2/\dot z_*\le1.906369/m^{2/3}<2$ for all $m\ge1$) and $\dot z_*^3\ge(2/7)m^2$ for $t_*\ge\frac18$ (hence $2/\dot z_*\le1.40$ for all $m\ge4$). Lemma 3.6 certifies $\alpha_{\rm lb}$ across $20$ intervals on $[0,2]$ for $t_*\ge\frac13$ (curvature term $0$) and $17$ intervals on $[0,1.40]$ for $t_*\ge\frac18$ (curvature term $-(\sqrt2/16)\varepsilon_{\rm hi}$). Table 1 gives $\varepsilon_{\rm osc}^{\rm half}\le0.4765144303/m$ ($t_*\ge\frac13$) and $0.6164042313/m$ ($t_*\ge\frac18$).
+* *Regime B2 ($t_*\le t_{\rm cut}$, equatorial band):* Lemma 3.7 (proved independently below, using no Langer-Airy input) supplies the non-circular action floors $I_\theta\ge1.039208$ ($t_*\le\frac13$, certificate floor $1.032031$) and $I_\theta\ge1.099921$ ($t_*\le\frac18$, certificate floor $1.095194$). By Lemma 3.5c(ii), the bootstrap threshold $R_0(t)=\big[\pi(1-t)/(\sqrt2E(t))\big]^{2/3}$ ($R_0(\frac13)\ge1.479156$, $R_0(\frac18)\ge1.809724$) enforces $a=s_0\dot z_*\ge R_0(t_{\rm cut})I_\theta^{2/3}\ge1.517570$ ($t_*\le\frac13$) and $a\ge1.928354$ ($t_*\le\frac18$). Lemma 3.6 certifies $\alpha_{\rm lb}=\rho_{\rm lb}-1/(10a_{\rm lo})$ across $11$ intervals on $[1.35,15]$ ($t_*\le\frac13$), $9$ intervals on $[1.80,15]$ ($t_*\le\frac18$), and the tail $a\ge15$, while Table 1 gives $\varepsilon_{\rm osc}^{\rm half}\le0.1222454263/I_\theta$ ($t_*\le\frac13$) and $0.0573968832/I_\theta$ ($t_*\le\frac18$).
+
+*Step 3: the bottom angular state ($l=0$).* For $l=0$ the state has no interior zero, so we bypass Langer-Airy comparison with a direct Riccati lower bound. Under $\eta=\sin\phi$ ($\phi\in(-\frac\pi2,\frac\pi2)$) and the Liouville transform $S(\eta)=u(\phi)\cos^{-1/2}\phi$, equation (2.1) becomes exactly
+$$-u''+Vu=\Big(\Lambda+\frac14\Big)u,\qquad V(\phi)=c^2\sin^2\phi+\frac{m^2-\frac14}{\cos^2\phi}.$$
+Define the Riccati trial function
+$$w(\phi)=\alpha\tan\phi+\beta\sin\phi\cos\phi,\qquad \alpha=m+\frac12,\quad \beta=\sqrt{\Big(m+\frac32\Big)^2+c^2}-\Big(m+\frac32\Big)\ge0.$$
+Because $\beta$ solves $\beta^2+(2m+3)\beta=c^2$, direct expansion gives the exact factorization identity
+$$V(\phi)+w'(\phi)-w(\phi)^2=\alpha^2+\beta+\beta^2\sin^4\phi\ge\Big(m+\frac12\Big)^2+\beta.$$
+The script `code/polya_3d_prolate_bottom_state_identity_proof.py` verifies this identity symbolically with zero residual.
+Integrating $(u'+wu)^2\ge0$ by parts on $(-\frac\pi2,\frac\pi2)$ (boundary terms vanish because $u=O(\cos^{m+1/2}\phi)$ and $w=O(\cos^{-1}\phi)$) gives $\Lambda_{m,0}+\frac14\ge\alpha^2+\beta$, hence
+$$\Lambda_{m,0}\ge m(m+1)+\beta\implies E:=\Lambda_{m,0}-m^2\ge\sqrt{\Big(m+\frac32\Big)^2+c^2}-\frac32.$$
+Rewriting the angular action in $\phi$ as $I_{\rm cl}=\frac1\pi\int_{-\phi_*}^{\phi_*}\sqrt{E-c^2\sin^2\phi-m^2\tan^2\phi}\,d\phi$, whenever $\sin^2\phi_*\le\frac18$ (equivalently $\phi_*\le\phi_{\rm ref}=\arcsin(1/\sqrt8)$, where $\tan^2\phi/\phi^2\le K:=\tan^2\phi_{\rm ref}/\phi_{\rm ref}^2\le1.0939682$ since $\tan\phi/\phi$ increases on $(0,\frac\pi2)$), we have $c^2\sin^2\phi+m^2\tan^2\phi\le(c^2+Km^2)\phi^2$, and evaluating the semicircle integral yields
+$$I_{\rm cl}(\Lambda_{m,0};m^2)\ge\frac{E}{2\sqrt{c^2+Km^2}}\ge\frac{\sqrt{(m+\frac32)^2+c^2}-\frac32}{2\sqrt{c^2+Km^2}}=:I_{\rm lb}(m,c).$$
+(If $\sin^2\phi_*>\frac18$, the same lower bound holds because the integrand stays nonnegative on $[-\phi_{\rm ref},\phi_{\rm ref}]$.) Minimizing $I_{\rm lb}(m,c)$ over $c\ge0$ in outward-rounded interval arithmetic (`code/polya_3d_prolate_hf_iv_cert.py`, `k0_riccati_Ilb_min`) gives $\min_{c\ge0}I_{\rm lb}(m,c)\ge0.45373$ for all $m\ge4$ (attained at $m=4$), so the $l=0$ allowance is at most $\frac12-0.45373<0.0463$ for every $m\ge4$. For $m\le3$ the trivial bound $I_{\rm cl}\ge0$ gives allowance at most $\frac12$, which is already below the B1 allowances in Table 2.
 
 ```{=latex}
 \end{proof}
 ```
 
-**Lemma 3.7 (angular action floor).** *Let $m>0$, $c\ge0$, and let the angular state have at least one interior node on the allowed side ($k\ge1$). Then $I_\theta\ge\frac2\pi(2.262)\,J(t_{\max},1)$, where*
+**Lemma 3.7 (angular action floor).** *Let $m>0$, $c\ge0$, and let the angular state have at least one interior node on the allowed side ($k\ge1$, or $l\ge1$ with $S(0)=0$ when odd). Then $I_\theta\ge\frac2\pi(2.262)\,J(t_{\max},1)$, where*
 $$J(t,1)=\frac{\sqrt t}{\mathrm{artanh}\sqrt t}\int_0^1\sqrt{\frac{1-s^2}{1-ts^2}}\,ds .$$
 *In particular $I_\theta\ge1.039208$ for $t_*\le\frac13$ and $I_\theta\ge1.099921$ for $t_*\le\frac18$.*
 
-*Proof.* In $x=\mathrm{artanh}\eta$ the angular equation becomes $S''+F\,S=0$ with $F=F(0)(1-s^2)(1-\sigma t_*s^2)$, $s=\eta/\eta_*$. Put $a=x_*\sqrt{F(0)}$, where $x_*$ is the turning point. (i) Since $k\ge1$, the state restricted to a nodal interval gives a trial function $\phi$ with $\phi(0)=0$ and $\int_0^1\phi'^2-a^2(1-u^2)\phi^2\,du\le0$. (ii) Let $v$ solve $v''+A^2(1-u^2)v=0$, $v(0)=0$, $v'(0)=1$. For $A=2.262$ we have $\pi/A\ge1.388856>1$, so Sturm comparison with $\sin(Au)$ gives $v>0$ on $(0,1]$, and the certificate gives $v'(1;A)=0.000733>0$. Picone's identity with this $v$ shows that the quadratic form in (i) is positive for $a\le A$, hence $a>A$. (iii) Then $I_\theta=\frac2\pi\,a\,J(t_*,\sigma)\ge\frac2\pi A\,J(t,1)$, since $J$ is monotone in $\sigma$ and $t$. The certificate `code/polya_3d_prolate_lemma37_angular_floor_cert.c` evaluates $v'(1;A)$ by a power series with $N=40$ terms and tail at most $10^{-12}$ (the probe $A=2.2632$ gives a negative value, so $2.262$ is nearly sharp), and bounds $J$ from below on $1024\times65536$ slabs, giving $J\ge0.721655$ for $t\le\frac13$ and $J\ge0.763816$ for $t\le\frac18$. All steps hold for real $m>0$, so $m=1$ is included. $\square$
+*Proof.* In $x=\mathrm{artanh}\,\eta$ the angular equation becomes $S''+F\,S=0$ with $F=F(0)(1-s^2)(1-\sigma t_*s^2)$, $s=\eta/\eta_*$, $\sigma\in[0,1)$. Put $a=x_*\sqrt{F(0)}$, where $x_*=\mathrm{artanh}\,\eta_*$ is the turning point. (i) Since $l\ge1$, either $S(0)=0$ (odd) or $S$ has a zero in $(0,x_*)$ (even, $k\ge1$), so restricting $S$ to a nodal interval and rescaling to $[0,1]$ yields a nonzero trial function $\phi\in H^1(0,1)$ with $\phi(0)=0$ and $\int_0^1(\phi'^2-a^2(1-u^2)\phi^2)\,du\le0$. (ii) Let $v$ solve $v''+A^2(1-u^2)v=0$, $v(0)=0$, $v'(0)=1$. For $A=2.262$ we have $\pi/A\ge1.388856>1$, so Sturm comparison with $\sin(Au)$ gives $v>0$ on $(0,1]$, and the certificate gives $v'(1;A)=0.000733>0$. Picone's identity $\int_0^1(\phi'^2-A^2(1-u^2)\phi^2)\,du=\int_0^1(\phi'-\frac{v'}{v}\phi)^2\,du+\frac{v'(1)}{v(1)}\phi(1)^2>0$ shows that the quadratic form in (i) is strictly positive for $a\le A$, hence $a>A$. (iii) Then $I_\theta=\frac2\pi\,a\,J(t_*,\sigma)\ge\frac2\pi A\,J(t_{\max},1)$, since $J$ decreases in $\sigma$ and $t$. The standalone zero-`libm` certificate `code/polya_3d_prolate_lemma37_angular_floor_cert.c` evaluates $v'(1;A)$ by a power series with $N=40$ terms and tail at most $10^{-12}$ (the probe $A=2.2632$ gives a negative value, showing $2.262$ is nearly sharp), and bounds $J$ from below on $1024\times65536$ slabs, giving $J\ge0.721655$ for $t\le\frac13$ and $J\ge0.763816$ for $t\le\frac18$. All steps hold for real $m>0$, so $m=1$ is included. $\square$
 
 ## Rounding and trust {#sec.trust}
 
-The oscillatory certifier runs with the rounding mode set upward and uses only $+$, $-$, $\times$, $/$ and $\sqrt{\ }$, which IEEE 754 rounds correctly. It calls no library elementary function, is compiled without fused multiply-add, and gives bit-identical results at optimization levels 0 and 2. Lower bounds are obtained by negation. The regime certifier uses the C library's $\sin$, $\cos$, $\sinh$, $\cosh$ and $\mathrm{atan2}$, with every result widened by $64$ machine epsilons. This is a stated assumption: that these functions are accurate to within $64$ units in the last place on the arguments used. The power and inverse hyperbolic sine are verified by the certifier itself. Every constant above was cross-checked independently with interval arithmetic in mpmath. The same rules hold for the lemma certificates of Lemmas 3.5, 3.6 and 3.7 and of Remark 5.2: each is built by `code/build_certs.sh` with `-frounding-math` `-ffp-contract=off` `-mno-fma`, the script checks that the binaries contain $0$ fused multiply-add instructions, that the outputs at optimization levels 0 and 2 are byte identical, and that they match the pinned JSON files in `results/`. The order $m=1$ is evaluated explicitly in each of them.
+All seven C99 certifiers in `code/` run in **standalone zero-`libm` IEEE-754 directed-rounding interval arithmetic** via the shared header `code/iv_zerolibm.h`. Rounding modes (`FE_UPWARD`, `FE_DOWNWARD`, `FE_TONEAREST`) are controlled directly via `x86_64` SSE MXCSR and x87 control-word instructions (`stmxcsr`/`ldmxcsr`, `fnstcw`/`fldcw`), square roots use hardware `sqrtsd` with 1-ulp bit verification, and every elementary function used across the suite ($\exp$, $\log$, $\sinh$, $\cosh$, $\mathrm{asinh}$, $\sin$, $\cos$, $\arctan$, $\mathrm{atan2}$, cube roots and $n$-th roots) is implemented from range-reduced Taylor polynomials with explicit outward-rounded remainder intervals or verified monotonicity inversion, with zero calls to `libm`. In particular, version 2.0 removes the 64-ulp glibc `sin`/`cos`/`sinh`/`cosh`/`atan2` assumption of version 1.1 from the compact-grid regime certifier `code/polya_3d_prolate_certify.c` as well as every residual `libm` link from the other six C99 programs.
+
+Every binary is compiled by `code/build_certs.sh` with `-std=c99 -frounding-math -fno-fast-math -ffp-contract=off -mno-fma -fno-builtin` and **no `-lm` flag** at both `-O0` and `-O2`. For all seven sources at both optimization levels, the build script and the cover check verify:
+
+* `readelf -d` reports zero `libm.so.6` dependency (`libm=0`; only `libc.so.6`, plus `libgomp.so.1` for the three OpenMP binaries);
+* `objdump -d` reports zero fused multiply-add instructions (`FMA=0`);
+* `-O0` and `-O2` executions produce byte-identical stdout and JSON transcripts (`cmp -s` and matching SHA-256 digests).
+
+Six of the seven full C99 certificates (`lemma35`, `lemma36`, `lemma37`, `defect`, the $34$-strip $27676$-box total-variation sweep `tv_cert`, and the six-constant oscillatory sweep `osc_cert`) were re-executed completely in standalone zero-`libm` arithmetic, reproducing the pinned JSON outputs (tightening `Gamma(1/3)` and `alpha_airy` in `lemma36` by $1$ ulp and matching the other five byte-for-byte). For the seventh binary (`code/polya_3d_prolate_certify.c`), the standalone zero-`libm` build passes the $8$-point `--selftest` (`-O0 == -O2` byte-identical, reproducing all $8$ integer $N_{\rm ub}$ counts and cross-checked against `mpmath.iv`), full strip $26$ ($1835$ boxes on $[9.86,5329.0]$) and delta band $4$ ($128$ boxes on $[7056.0,7225.0]$), matching the archived version 1.1 compact-grid JSONs (whose $64$-ulp glibc enclosures are strictly wider than the few-ulp zero-`libm` enclosures). The remaining Python interval certificates (`polya_3d_prolate_lemmas12_cert.py`, `polya_3d_prolate_endpoints_cert.py`, `polya_3d_prolate_hf_iv_cert.py`) use outward-rounded $30$-to-$50$-digit `mpmath.iv` arithmetic, and every Pillar 1 constant and $8$-point compact-grid sample is cross-checked across both independent interval implementations. The order $m=1$ is evaluated explicitly in every lemma certificate.
 
 # Pillar 2: endpoints {#sec.p2}
 
@@ -351,10 +408,14 @@ The term $\kappa R^2$ is the Dirichlet boundary correction $\frac{\mathrm{Area}}
 * $\mathrm{err}_{m0}$, the axisymmetric row. It is the minimum of a ball bound $(1/\rho-1)\rho^{-1/3}R^2/8$ and a cylinder bound
 $$\frac{\rho^{-1/3}R^2}{4\pi M_0}+M_0\Big(\frac{bR}2+\frac12\Big)+\frac{bR}\pi+\frac{aR}{2\pi}.$$
 The cylinder bound uses $j_{0,n}>(n-\frac14)\pi$ (Lemma 5.1).
-* $\mathrm{err}_{\rm sm}$, the rows $1\le m<m_s$, bounded row by row. Each such row is bounded with its own certified allowances $\varepsilon_r(m)$ and $\varepsilon_a^\#(m)$ from Table 2 in place of the values at $m_s$; for $m=1$ these are $\varepsilon_r(1)\le0.142660$ and $\varepsilon_a^\#(1)\le1.455017$. The row bound is the same Abel summation as for $m\ge m_s$, so $\mathrm{err}_{\rm sm}$ is a finite sum of explicit terms of order $R$ and enters (5.1) without any further hypothesis.
-* $\mathrm{err}_{\rm top}=2\big(\frac12+\varepsilon_a^\#\big)\big(\frac14+\varepsilon_r\big)bR$, the top of each angular column, with no exception for $l=0$.
+* $\mathrm{err}_{\rm sm}$, the rows $1\le m<m_s$, bounded row by row. Using each row's certified allowances $\varepsilon_r(m)$ and $\varepsilon_a^\#(m)$ from Table 2 in place of the split values at $m_s=10$ (with $\varepsilon_r(1)\le0.142660$ and $\varepsilon_a^\#(1)\le1.455017$), the excess over the uniform bulk bound is
+$$\mathrm{err}_{\rm sm}=\sum_{m=1}^{m_s-1}\Big(2\big[\varepsilon_r(m)-\varepsilon_r(m_s)\big]_+aR+\frac{2}{\pi}\big[\varepsilon_a^\#(m)-\varepsilon_a^\#(m_s)\big]_+bR+2\big[\tau(m)-\tau(m_s)\big]_+\Big),$$
+where $\tau(m)=(\frac12+\varepsilon_a^\#(m))(\frac14+\varepsilon_r(m))$, $I_{\max}(m)\le aR$ bounds the angular action span, and $h_m(0)\le bR/\pi$ bounds the radial action at $\Lambda=m^2$. Thus $\mathrm{err}_{\rm sm}$ is an explicit finite sum of order $R$ entering (5.1) without any further hypothesis.
+* $\mathrm{err}_{\rm top}=2\big(\frac12+\varepsilon_a^\#(m_s)\big)\big(\frac14+\varepsilon_r(m_s)\big)bR$, the top of each angular column, with no exception for $l=0$.
 * $\mathrm{err}_{\rm tv}=b\,I_{\rm ub}R/(4\rho_{\rm lo})$, the total variation of the radial action along each column, from Abel summation.
-* $\mathrm{err}_{\rm bot}$, the bottom rows, including a $j_0$ part and an Abel part.
+* $\mathrm{err}_{\rm bot}=2\sum_{m\ge1}\int_0^\delta(I_{\max}(m)-\tilde h_m(y))\,dy$, the bottom strip of radial actions $y\in[0,\delta]$, where $\tilde h_m(y)$ is the inverse radial action. Partition $t=m/(bR)\in[0,1]$ into $N$ uniform slabs $[j\Delta t,(j+1)\Delta t]$ ($N=60$ in HF1 and HF2, $N=80$ in HF3). On slab $j$, the eigenvalue drop $\Delta_m(y)=\Lambda_{\max}(m)-\Lambda(y)$ is bounded by the smaller of a window bootstrap bound $(3\pi y)^{2/3}(G_w/2)^{2/3}$ (valid whenever $(3\pi\delta)^{2/3}(G_w/2)^{2/3}<\Delta^*(w)$ for a trial width $w\in(0,\mu_0)$, with $G_w/2=\rho^{-1/3}R^2+m^2\cosh(\mu_0-w)/\sinh^3(\mu_0-w)$ and $\Delta^*(w)=\sinh w\,(2\rho\cosh w-(1+\rho^2)\sinh w)(a^2R^2+m^2/(\rho^2\sinh^2(\mu_0-w)))$) and the unconditional companion $\Delta^*(w)+(\pi y/w)^2$. Integrating over $y\in[0,\delta]$ yields an explicit slab bound $\mathrm{integ}_j$, and multiplying by the exact-root bound $T_j\ge\sup dI_{\rm cl}/d\Lambda=K(k^2)/(\pi\sqrt X)$ (where $X=(\Lambda+c^2+\sqrt{(\Lambda-c^2)^2+4m^2c^2})/2$ and $1-k^2\ge2mc/(\max(\Lambda,c^2)+mc)$, using $K(k)\le\frac\pi2+\ln(1/k')$ on slab $j=0$ in HF2) gives $B_j=\mathrm{integ}_j\,T_j$. Summing by parts in $m$ yields
+$$\mathrm{err}_{\rm bot}\ \le\ 2\Big(bR\,\Delta t\sum_j B_j+\sum_{k\ge1}\big[B_k-B_{k-1}\big]_+\Big).$$
+In HF3 the scaled form $\rho\,\mathrm{err}_{\rm bot}/x$ splits into the $j=0$ slab bound $2\Delta t\,\delta$ (the $j_0$ part), the integral sum $2\Delta t\sum_{j\ge1}\hat c_j$, and the Abel variation $2(\hat c_1+\sum_{k\ge2}[\hat c_k-\hat c_{k-1}]_+)/\sqrt{x_0}$ (Table 3).
 
 **Lemma 5.1.** *$j_{0,n}>(n-\frac14)\pi$ for all $n\ge1$.*
 
@@ -389,6 +450,8 @@ At $m=1$ the certificate encloses $B(1)\in[0.23603666883152705,\,0.2360366688315
 | Scaled size | $0.019597$ | $0.024747$ | $0.033872$ | $0.000308$ | $0.021870$ | $0.032621$ |
 
 : Scaled error terms in HF3, against $\kappa=0.1804445050$. The bottom term contains a $j_0$ part $0.005922$ and an Abel part $0.001779$.
+
+Summing the six scaled losses in Table 3 gives $0.133015$, leaving the certified positive margin $0.047429$ uniformly over all $\rho\in(0,\frac1{50}]$ and $x\ge500$. Figure 1 displays the corresponding margins and overlap ceilings across the remaining regimes $\rho\in[\frac1{50},1]$.
 
 \begin{figure}[H]
 \centering
@@ -445,11 +508,11 @@ theorem polya_3d_prolate_master_assembly
 
 The structure `Polya3DProlateCertificates` packages the counting function, the Weyl term, the regime thresholds and the regime bounds as hypotheses over an ordered field. The proof is the case split: $\rho=1$ is the ball; $\rho\le\rho_{\rm thin}$ goes to the needle stack ($x\le x_{\rm cut}$) or HF3; otherwise $\lambda\ge\lambda_{\rm tail}$ goes to HF2 and $\lambda\ge\lambda_{\rm start}(\rho)$ to HF1; below that, $\rho\le\rho_{\rm ball}$ goes to Faber-Krahn ($\lambda\le\lambda_{\rm fk}$) or the compact grid, and the rest goes to the ball transfer. The consistency witness shows that the hypotheses are jointly satisfiable over $\mathbb{Q}$; it is not a numerical certificate.
 
-So Lean checks the glue and the cover, while the transcendental bounds of Sections 3 to 6 enter as rational hypotheses. These hypotheses are discharged by the certificates. A separate cover check, written with exact rational arithmetic, reads the certificate files and verifies that the thresholds used in each regime match those of its neighbours. It pins $39$ SHA-256 hashes ($12$ proof scripts and $13$ result files among them), fails closed on any mismatch, and keeps its assertions active when Python is run with optimization.
+So Lean checks the logical assembly, the algebraic Schwarzian sums of squares, and the seven-regime cover, while the transcendental inequalities and finite-box eigenvalue counts of Sections 3 to 6 enter as rational hypotheses discharged by the C99 and `mpmath.iv` certificates. In addition to `lake build`, every compiled Lean module is re-checked independently by the external kernel verifier `lake env leanchecker Polya3D` (exit status $0$, zero `sorry`, axioms restricted to `propext`, `Quot.sound` and `Classical.choice`). A separate cover check (`code/verify_all_seams_3d.py`), written in exact rational arithmetic, reads the certificate files, verifies that the thresholds of every regime overlap those of its neighbours, audits all seven C99 certifiers for `libm=0`, `FMA=0` and bit-identical `-O0` vs `-O2` output, pins $41$ SHA-256 hashes of the certified scripts, headers and result files, fails closed on any mismatch, and keeps its assertions active when Python is run with `-O`.
 
 # Reproducibility {#sec.repro}
 
-All interval computations use either the upward-rounding C certifier of Section 3.5 or interval arithmetic in mpmath, and every constant reported here was obtained by both. The cover check recomputes every regime boundary from those files with exact fractions and compares hashes before it accepts them. The Lean development builds with Lean 4 version 4.36.0 and no external libraries. The script `code/build_certs.sh` rebuilds every C99 certificate at `-O0` and `-O2` with the flags `-std=c99` `-frounding-math` `-fno-fast-math` `-ffp-contract=off` `-mno-fma`, requires zero fused multiply add instructions in every binary and bit-identical output at both levels, and compares the output of the four lemma certificates with the pinned files in `results/`; its `--quick` mode runs in minutes and includes the explicit $m=1$ checks. The four figures of this article and its companion introduction are generated by `code/make_figures.py`, the data figures directly from the certificate files.
+All interval computations use either the standalone zero-`libm` C99 certifiers of Section 3.5 (`code/iv_zerolibm.h`) or outward-rounded interval arithmetic in `mpmath.iv`, and every Pillar 1 constant and compact-grid sample point was obtained by both. The cover check `code/verify_all_seams_3d.py --strict` recomputes every regime boundary from those files with exact fractions, checks all pinned SHA-256 hashes, audits all seven C99 binaries, and runs `lake build` together with `lake env leanchecker Polya3D` under Lean 4 version 4.36.0 with no external libraries. The script `code/build_certs.sh` rebuilds all seven C99 certifiers at `-O0` and `-O2` with `-std=c99 -frounding-math -fno-fast-math -ffp-contract=off -mno-fma -fno-builtin` and no `-lm`, verifies `libm=0` (`readelf -d`), `FMA=0` (`objdump -d`) and byte-identical `-O0` vs `-O2` output (`cmp -s`), and compares the outputs with the pinned files in `results/`; its `--quick` mode runs in minutes and includes the explicit $m=1$ checks. The four figures of this article and its companion introduction are generated by `code/make_figures.py`, the data figures directly from the certificate files.
 
 # Prior work {#sec.prior}
 
@@ -459,19 +522,29 @@ In 2026, Tang and Wang [TW26] proved a strict Dirichlet Pólya inequality for bo
 
 Our proof differs from these in that the domain is not a ball, shell or sector, the separation is spheroidal rather than spherical, and the angular eigenvalues are not explicit. Theorem B supplies the missing angular information through a certified semiclassical lower bound.
 
+# Concluding remarks {#sec.concluding}
+
+We have established Pólya's conjecture for the Dirichlet Laplacian on every three-dimensional prolate spheroid $E_\rho$, $\rho\in(0,1]$, uniformly across all energies $\lambda\ge0$. The proof combines separation of variables in prolate spheroidal coordinates, certified Langer-Airy bounds for both the radial and angular ODEs, a seven-regime partition of the $(\rho,\lambda)$ quarter plane, standalone zero-`libm` directed-rounding C99 and `mpmath.iv` interval certificates, and a zero-Mathlib Lean 4 assembly verified by `leanchecker`.
+
+The trust boundary is explicit: Lean 4 checks the algebraic Schwarzian identities, discrete Abel inequalities, and the seven-regime cover logic, while the transcendental enclosures and finite-box Sturm counts rest on standalone zero-`libm` IEEE-754 interval arithmetic (`FMA=0`, `-O0 == -O2`) cross-checked by `mpmath.iv` and pinned by SHA-256 digests. Oblate spheroids (where the thin limit is a flat disk rather than a needle) and triaxial ellipsoids (where the classical billiard acquires separatrices) present related spectral problems in three dimensions.
+
 # Code and data {#sec.code}
 
-The code and data are archived at https://github.com/mik-tf/polya-3d-prolate-spheroids (DOI: 10.5281/zenodo.25026359). The repository contains the certifiers and proof scripts (`code/`), the certificate JSON files (`results/`), the Lean 4 development (`lean/`) and the cover check `code/verify_all_seams_3d.py`, which pins and verifies the SHA-256 hashes of all certified artifacts. The files added in version 1.1 are listed below; the sixth is the Proposition 3.4 identity script. The last item, the earlier mpmath check of the Langer shift cited in Remark 5.2, already shipped with version 1.0.
+The code and data are archived at https://github.com/mik-tf/polya-3d-prolate-spheroids (DOI: 10.5281/zenodo.25026359). The repository contains the standalone zero-`libm` C99 certifiers and Python proof scripts (`code/`), the certificate JSON files (`results/`), the Lean 4 development (`lean/`) and the cover check `code/verify_all_seams_3d.py`, which pins and verifies the SHA-256 hashes of all certified artifacts. The main verification files added across versions 1.1 and 2.0 are:
 
-* `code/build_certs.sh`, the build and comparison script;
+* `code/iv_zerolibm.h`, the shared standalone zero-`libm` directed-rounding interval header (version 2.0);
+* `code/c99_zerolibm_cert.json`, the recorded `libm=0`, `FMA=0` and `-O0 == -O2` build certificate across all seven C99 binaries (version 2.0);
+* `code/build_certs.sh`, the build, binary-audit and `-O0 == -O2` comparison script;
 * `code/polya_3d_prolate_lemma35_windows_cert.c`;
 * `code/polya_3d_prolate_lemma36_riccati_cert.c`;
 * `code/polya_3d_prolate_lemma37_angular_floor_cert.c`;
 * `code/polya_3d_prolate_defect_cert.c`;
 * `code/polya_3d_prolate_prop34_delta_identity_proof.py`;
 * `code/polya_3d_prolate_bottom_state_identity_proof.py`;
-* the four outputs `results/polya_3d_prolate_*_cert.json`;
-* `code/polya_3d_prolate_langer_shift_proof.py`.
+* `code/polya_3d_prolate_langer_shift_proof.py`;
+* the certificate outputs `results/polya_3d_prolate_*_cert.json`.
+
+Running `code/build_certs.sh --quick` followed by `python3 -O code/verify_all_seams_3d.py --strict` reproduces the full hash, binary, rational-seam and Lean `leanchecker` audit from a clean checkout.
 
 # Acknowledgements {#sec.ack .unnumbered}
 
@@ -520,6 +593,8 @@ Claude (Anthropic) and Gemini (Google) were used in December 2026, under the aut
 [Wat44] G. N. Watson, "A Treatise on the Theory of Bessel Functions", 2nd ed., Cambridge University Press, Cambridge, 1944.
 
 # Version history {#sec.history .unnumbered}
+
+**Version 2.0 (20 December 2026).** Three statement corrections of version 1.1 and a full standalone zero-`libm` upgrade of the C99 certificate suite: (1) Lemma 3.2 corrects the sign in the Langer potential perturbation $\Delta=+\dot y^{1/2}\frac{d^2}{dz^2}\dot y^{-1/2}$ (previously printed with a minus sign) and replaces the imprecise claim that $\Delta$ itself has fixed sign with the explicit Schwarzian inequalities $4FF_{ww}-5F_w^2<0$ (angular) and $4Q_\tau Q_\tau''-5(Q_\tau')^2<0$ (radial in $\tau$) that control $[-\Delta]_+z^{-1/2}\,dz=[t_1-t_2]_+\,dy$; (2) Section 2.2, Proposition 3.4 and Theorem A separate the scaled parameter $\hat\nu=m/c$ cleanly from the integer azimuthal order $m$ and correct the oscillatory bound from $C_{\rm osc}/\nu$ to $C_{\rm osc}/m$ (and likewise $0.0743/m$ in the companion introduction); (3) all seven C99 certifiers (`polya_3d_prolate_certify.c`, `osc_cert.c`, `tv_cert.c`, `lemma35`, `lemma36`, `lemma37`, `defect`) are upgraded to standalone zero-`libm` IEEE-754 directed-rounding arithmetic via `code/iv_zerolibm.h` (removing the 64-ulp glibc `sin`/`cos`/`sinh`/`cosh`/`atan2` assumption of version 1.1), verified across all seven binaries for `libm=0` (`readelf -d`), `FMA=0` (`objdump -d`) and bit-identical `-O0 == -O2` transcripts. Self-contained proofs of Lemma 3.2, Lemmas 3.5a to 3.5c, Theorem B (parity matching, B1/B2 split and the $l=0$ Riccati lower bound) and the Section 5.2 error formulas $\mathrm{err}_{\rm sm}$ and $\mathrm{err}_{\rm bot}$ are written out explicitly in the text, a Concluding remarks section is added, and the Lean 4 build is additionally audited with `lake env leanchecker Polya3D`. No main theorem, threshold or regime boundary of version 1.1 changed.
 
 **Version 1.1 (11 December 2026).** The paper is now self-contained: full proofs of Proposition 3.4 and Lemmas 3.5 to 3.7, of Lemma 5.1 and of Remark 5.2 are written out in the text. Four new outward-rounded C99 certificates (windows, Riccati allowances, angular floor and Langer defect) and two exact identity scripts back them, and each covers the order $m=1$ explicitly. A new Table 2 lists the small-order allowances for $m=1,\dots,9$, and the row bound for $1\le m<m_s$ in Section 5 uses them. The new script `code/build_certs.sh` checks zero fused multiply add instructions and bit-identical `-O0` and `-O2` output, and the cover check now pins $39$ hashes. No theorem, constant or threshold of version 1.0.1 changed.
 

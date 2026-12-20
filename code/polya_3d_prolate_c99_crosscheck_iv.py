@@ -242,9 +242,11 @@ def main():
     build_dir.mkdir(parents=True, exist_ok=True)
     c99_bin = build_dir / "cert_o2"
     if not c99_bin.exists():
-        subprocess.check_call(["gcc", "-O2", "-fopenmp", "-frounding-math", "-fno-fast-math",
-                               "-ffp-contract=off", str(CODE_DIR / "polya_3d_prolate_certify.c"),
-                               "-lm", "-o", str(c99_bin)])
+        subprocess.check_call(["gcc", "-std=c99", "-O2", "-fopenmp", "-frounding-math", "-fno-fast-math",
+                               "-ffp-contract=off", "-mno-fma", "-fno-builtin", f"-I{CODE_DIR}",
+                               str(CODE_DIR / "polya_3d_prolate_certify.c"), "-o", str(c99_bin)])
+        dyn = subprocess.check_output(["readelf", "-d", str(c99_bin)], text=True)
+        require("libm.so" not in dyn, "libm.so linked in polya_3d_prolate_certify!")
     out = subprocess.check_output([str(c99_bin), "--selftest"], text=True)
     pts = []
     for line in out.strip().splitlines():

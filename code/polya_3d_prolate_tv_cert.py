@@ -67,13 +67,17 @@ def dbl_up(f: Fraction) -> float:
 
 def build():
     SCRATCH.mkdir(parents=True, exist_ok=True)
-    flags = ["-std=c99", "-Wall", "-fopenmp", "-frounding-math", "-fno-fast-math", "-ffp-contract=off"]
+    flags = ["-std=c99", "-Wall", "-fopenmp", "-frounding-math", "-fno-fast-math",
+             "-ffp-contract=off", "-mno-fma", "-fno-builtin", f"-I{CODE_DIR}"]
     bins = {}
     for opt in ("-O2", "-O0"):
         out = SCRATCH / f"tv_cert{opt.replace('-', '_')}"
-        r = subprocess.run(["gcc", opt, *flags, str(SRC), "-o", str(out), "-lm"], capture_output=True, text=True)
+        r = subprocess.run(["gcc", opt, *flags, str(SRC), "-o", str(out)], capture_output=True, text=True)
         if r.returncode != 0:
             raise SystemExit(f"gcc {opt} failed:\n{r.stderr}")
+        dyn = subprocess.check_output(["readelf", "-d", str(out)], text=True)
+        if "libm.so" in dyn:
+            raise SystemExit(f"libm.so linked in {out}")
         bins[opt] = out
     dis = subprocess.check_output(["objdump", "-d", str(bins["-O2"])], text=True)
     fma = [ln for ln in dis.splitlines() if re.search(r"\bv?f(n)?m(add|sub)", ln)]

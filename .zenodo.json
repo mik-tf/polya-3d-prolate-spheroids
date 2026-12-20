@@ -1,6 +1,6 @@
 {
   "title": "Pólya's Conjecture for the Dirichlet Laplacian on Three-Dimensional Prolate Spheroids",
-  "version": "1.1",
+  "version": "2.0",
   "upload_type": "publication",
   "publication_type": "preprint",
   "related_identifiers": [
@@ -10,7 +10,7 @@
       "scheme": "url"
     }
   ],
-  "description": "A proof that every three-dimensional prolate spheroid satisfies Pólya's inequality for Dirichlet eigenvalues: after scaling to unit-ball volume, N_D(lambda) <= (2/(9 pi)) lambda^(3/2) for all lambda >= 0 and every eccentricity e in [0, 1). The proof separates variables in prolate spheroidal coordinates, bounds radial rows and angular eigenvalues by certified Langer-Airy comparison, closes a seven-regime cover with directed-rounding interval certificates, and checks the case split in a standalone zero-Mathlib Lean 4 (v4.36.0) development. Includes a plain-language companion introduction.",
+  "description": "A proof that every three-dimensional prolate spheroid satisfies Pólya's inequality for Dirichlet eigenvalues: after scaling to unit-ball volume, N_D(lambda) <= (2/(9 pi)) lambda^(3/2) for all lambda >= 0 and every eccentricity e in [0, 1). The proof separates variables in prolate spheroidal coordinates, bounds radial rows and angular eigenvalues by certified Langer-Airy comparison, closes a seven-regime cover with standalone zero-libm directed-rounding C99 and mpmath.iv interval certificates, and checks the case split in a standalone zero-Mathlib Lean 4 (v4.36.0) development audited by leanchecker. Includes a plain-language companion introduction. Version 2.0 corrects three statements of version 1.1 and upgrades all C99 certificates to standalone zero-libm arithmetic with expanded self-contained proofs; see the Version history.",
   "creators": [
     {
       "name": "Perreault, Michaël",

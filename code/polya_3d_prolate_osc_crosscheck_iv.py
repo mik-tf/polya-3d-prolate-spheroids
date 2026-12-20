@@ -316,9 +316,12 @@ def main():
     SCRATCH_DIR.mkdir(parents=True, exist_ok=True)
     bin_o2 = SCRATCH_DIR / "xchk_osc_o2"
     bin_o0 = SCRATCH_DIR / "xchk_osc_o0"
-    flags = ["-fopenmp", "-frounding-math", "-fno-fast-math", "-ffp-contract=off"]
+    flags = ["-std=c99", "-fopenmp", "-frounding-math", "-fno-fast-math", "-ffp-contract=off",
+             "-mno-fma", "-fno-builtin", f"-I{CODE_DIR}"]
     for opt, out_b in (("-O2", bin_o2), ("-O0", bin_o0)):
-        subprocess.check_call(["gcc", opt, *flags, str(src), "-lm", "-o", str(out_b)])
+        subprocess.check_call(["gcc", opt, *flags, str(src), "-o", str(out_b)])
+        dyn = subprocess.check_output(["readelf", "-d", str(out_b)], text=True)
+        require("libm.so" not in dyn, f"libm.so linked in {out_b.name}!")
     dis = subprocess.check_output(["objdump", "-d", str(bin_o2)], text=True)
     fma_hits = [ln for ln in dis.splitlines() if re.search(r"\bv?f(n)?m(add|sub)", ln)]
     require(len(fma_hits) == 0, f"FMA found in osc_cert: {len(fma_hits)}")

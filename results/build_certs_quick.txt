@@ -1,25 +1,25 @@
-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
-build polya_3d_prolate_lemma35_windows_cert -O0 fma_count=0
-build polya_3d_prolate_lemma35_windows_cert -O2 fma_count=0
-build polya_3d_prolate_lemma36_riccati_cert -O0 fma_count=0
-build polya_3d_prolate_lemma36_riccati_cert -O2 fma_count=0
-build polya_3d_prolate_lemma37_angular_floor_cert -O0 fma_count=0
-build polya_3d_prolate_lemma37_angular_floor_cert -O2 fma_count=0
-build polya_3d_prolate_defect_cert -O0 fma_count=0
-build polya_3d_prolate_defect_cert -O2 fma_count=0
-build polya_3d_prolate_osc_cert -O0 fma_count=0
-build polya_3d_prolate_osc_cert -O2 fma_count=0
-build polya_3d_prolate_tv_cert -O0 fma_count=0
-build polya_3d_prolate_tv_cert -O2 fma_count=0
-build polya_3d_prolate_certify -O0 fma_count=0
-build polya_3d_prolate_certify -O2 fma_count=0
-run polya_3d_prolate_lemma35_windows_cert_ O0==O2 stdout identical (1864 bytes)
-run polya_3d_prolate_lemma36_riccati_cert_ O0==O2 stdout identical (51569 bytes)
-run polya_3d_prolate_lemma37_angular_floor_cert_ O0==O2 stdout identical (1426 bytes)
-run polya_3d_prolate_defect_cert_ O0==O2 stdout identical (757 bytes)
-run polya_3d_prolate_osc_cert___selftest O0==O2 stdout identical (128 bytes)
-run polya_3d_prolate_tv_cert___selftest O0==O2 stdout identical (769 bytes)
-run polya_3d_prolate_certify___selftest O0==O2 stdout identical (688 bytes)
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+build polya_3d_prolate_lemma35_windows_cert -O0 FMA=0 libm=0
+build polya_3d_prolate_lemma35_windows_cert -O2 FMA=0 libm=0
+build polya_3d_prolate_lemma36_riccati_cert -O0 FMA=0 libm=0
+build polya_3d_prolate_lemma36_riccati_cert -O2 FMA=0 libm=0
+build polya_3d_prolate_lemma37_angular_floor_cert -O0 FMA=0 libm=0
+build polya_3d_prolate_lemma37_angular_floor_cert -O2 FMA=0 libm=0
+build polya_3d_prolate_defect_cert -O0 FMA=0 libm=0
+build polya_3d_prolate_defect_cert -O2 FMA=0 libm=0
+build polya_3d_prolate_osc_cert -O0 FMA=0 libm=0
+build polya_3d_prolate_osc_cert -O2 FMA=0 libm=0
+build polya_3d_prolate_tv_cert -O0 FMA=0 libm=0
+build polya_3d_prolate_tv_cert -O2 FMA=0 libm=0
+build polya_3d_prolate_certify -O0 FMA=0 libm=0
+build polya_3d_prolate_certify -O2 FMA=0 libm=0
+run polya_3d_prolate_lemma35_windows_cert_ -O0 == -O2 stdout identical (1864 bytes, sha256=90f82e84b67684526988984250129395adb58dbe61ad234f53431731423c29bc)
+run polya_3d_prolate_lemma36_riccati_cert_ -O0 == -O2 stdout identical (51546 bytes, sha256=727e9fe13ba3fb6773bfa234f96d01f0ec95ddafb6d86090d73b048706d1b531)
+run polya_3d_prolate_lemma37_angular_floor_cert_ -O0 == -O2 stdout identical (1426 bytes, sha256=0156dad4f217b5d6b9f61105dc13135134df31a9f6b88b93dd2b2f254a1197a6)
+run polya_3d_prolate_defect_cert_ -O0 == -O2 stdout identical (757 bytes, sha256=f1b4683f3c0cf97074fa21bf257aa55eb396bccffa3622a3afae233b5a5c99ed)
+run polya_3d_prolate_osc_cert___selftest -O0 == -O2 stdout identical (128 bytes, sha256=7dd05e09c48d802ad770b99d2c694b2b0b3de076a596338b1b0d8afba4220e6e)
+run polya_3d_prolate_tv_cert___selftest -O0 == -O2 stdout identical (769 bytes, sha256=0b90f75a572f167d6247c4c0dd85dd6efa6598c2e3a096f8b39fd8dbb4a9f753)
+run polya_3d_prolate_certify___selftest -O0 == -O2 stdout identical (688 bytes, sha256=3573e86ee4c819e05f5bc24b9e90cc59eff3e834e52c8cc667d4c51276171c56)
 pinned polya_3d_prolate_lemma35_windows_cert stdout == results/polya_3d_prolate_lemma35_windows_cert.json
 pinned polya_3d_prolate_lemma36_riccati_cert stdout == results/polya_3d_prolate_lemma36_riccati_cert.json
 pinned polya_3d_prolate_lemma37_angular_floor_cert stdout == results/polya_3d_prolate_lemma37_angular_floor_cert.json
