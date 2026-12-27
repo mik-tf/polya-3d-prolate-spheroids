@@ -85,7 +85,7 @@ PINNED_SHA256 = {
     "code/polya_3d_prolate_lemmas12_cert.py": "fd9796099c4d739181d69bea28f0b654c1fcf443992d5e7860cc5969d1401dd3",
     "code/polya_3d_prolate_endpoints_cert.py": "7edafbdb12da7d37289838358d50ceebc796e231574c7a715a2c122f05513ded",
     "code/polya_3d_prolate_hf_iv_cert.py": "1bab21c353c865c77658a7b8c0601c768f39d08d2e8faa54ab95a8a4ae60b04a",
-    "code/polya_3d_prolate_certify.c": "9b7fb6e217baeccec31de895038ea4e6afc625e930e381b47f7ea7edc1287a97",
+    "code/polya_3d_prolate_certify.c": "496bebfe8c2c8b5f2a3f8180bb9ef7903af232cf9c24689ace14b0942e422d9f",
     "code/polya_3d_prolate_c99_crosscheck_iv.py": "3b839d726ef2a65abf3511d5f3a6071550f66a96da313e078b4f2ec3990e7b6b",
     "code/polya_3d_prolate_osc_cert.c": "95666ef16bc07992f790c8957a7b891baa158492f65cf3c42271bb4297d8e4cb",
     "code/polya_3d_prolate_osc_crosscheck_iv.py": "3aa478707e6294f403eb2b0ba089037c27e74ce253ff25f4589092494747ea68",

@@ -403,12 +403,12 @@ static int radial_zeros_ub(int m, double Lam_lb, double c2_hi, double sh0_hi, do
     if (m >= 1) {
         /* Q_rad(mu) = c^2 * cosh^2(mu) - Lam - 1/4 - (m^2 - 1/4) / sinh^2(mu), strictly increasing on (0, mu_0] */
         double m2_m025 = (double)m * (double)m - 0.25;
-        double Q_end = up_sub(up_sub(up_mul(c2_hi, ch2_hi), Lam_lb), up_add(0.25, dn_div(m2_m025, sh2_hi)));
+        double Q_end = up_sub(up_sub(up_mul(c2_hi, ch2_hi), Lam_lb), dn_add(0.25, dn_div(m2_m025, sh2_hi)));
         if (Q_end <= 0.0) return 0;
 
         /* Find turning point s_* = sinh^2(mu_*) where Q_rad_ub(s_*) = 0:
          * c2_hi * s^2 + (c2_hi - Lam_lb - 0.25) * s - m2_m025 = 0 */
-        double B = up_sub(c2_hi, up_add(Lam_lb, 0.25));
+        double B = up_sub(c2_hi, dn_add(Lam_lb, 0.25));
         /* Positive root s_* = (-B + sqrt(B^2 + 4*c2_hi*m2_m025)) / (2*c2_hi)
          * We need a LOWER bound s_star_lo so that Q_rad_ub(mu_star_lo) <= 0! */
         double B_hi = B;
@@ -429,13 +429,13 @@ static int radial_zeros_ub(int m, double Lam_lb, double c2_hi, double sh0_hi, do
         if (mu_start > 0.0) {
             sinh_cosh_iv(mu_start, &sh_lo, &sh_hi, &ch_lo, &ch_hi);
             double s2h = up_mul(sh_hi, sh_hi);
-            double q_chk = up_sub(up_sub(up_mul(c2_hi, up_add(1.0, s2h)), Lam_lb), up_add(0.25, dn_div(m2_m025, s2h)));
+            double q_chk = up_sub(up_sub(up_mul(c2_hi, up_add(1.0, s2h)), Lam_lb), dn_add(0.25, dn_div(m2_m025, s2h)));
             while (mu_start > 0.0 && q_chk > 0.0) {
                 mu_start = dn_mul(mu_start, 0.999);
                 if (mu_start < 1e-12) { mu_start = 0.0; break; }
                 sinh_cosh_iv(mu_start, &sh_lo, &sh_hi, &ch_lo, &ch_hi);
                 s2h = up_mul(sh_hi, sh_hi);
-                q_chk = up_sub(up_sub(up_mul(c2_hi, up_add(1.0, s2h)), Lam_lb), up_add(0.25, dn_div(m2_m025, s2h)));
+                q_chk = up_sub(up_sub(up_mul(c2_hi, up_add(1.0, s2h)), Lam_lb), dn_add(0.25, dn_div(m2_m025, s2h)));
             }
         }
 
@@ -450,7 +450,7 @@ static int radial_zeros_ub(int m, double Lam_lb, double c2_hi, double sh0_hi, do
             sinh_cosh_iv(mu_r, &sh_lo, &sh_hi, &ch_lo, &ch_hi);
             double s2h = up_mul(sh_hi, sh_hi);
             double c2h = up_add(1.0, s2h);
-            double q_hi = up_sub(up_sub(up_mul(c2_hi, c2h), Lam_lb), up_add(0.25, dn_div(m2_m025, s2h)));
+            double q_hi = up_sub(up_sub(up_mul(c2_hi, c2h), Lam_lb), dn_add(0.25, dn_div(m2_m025, s2h)));
             if (q_hi <= 0.0) {
                 if (ph.k_pi != 0 || ph.rem > up_mul(0.5, PI_UP)) {
                     fprintf(stderr, "FATAL: Q_rad non-monotone at m=%d\n", m);
@@ -606,7 +606,7 @@ static int count_prolate_ub(double rho_lo, double rho_hi, double lam_hi, int *ou
             Lam_cap = c2_ch2_hi;
         } else {
             double m2_m025 = (double)m * (double)m - 0.25;
-            Lam_cap = up_sub(c2_ch2_hi, up_add(0.25, dn_div(m2_m025, sh2_hi)));
+            Lam_cap = up_sub(c2_ch2_hi, dn_add(0.25, dn_div(m2_m025, sh2_hi)));
             /* Since Lam_{m, l} >= m*(m+1) for all l >= m, stop once m*(m+1) >= Lam_cap! */
             if ((double)m * (double)(m + 1) >= Lam_cap) break;
         }
